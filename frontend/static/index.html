@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedimento Seguro · Prevalidación asistida por IA</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">PS</span>
+      <div>
+        <h1>Pedimento Seguro</h1>
+        <p>Prevalidación de pedimentos asistida por IA · la decisión final es humana</p>
+      </div>
+    </div>
+    <div class="status" id="api-status" title="Estado de la conexión con la API">
+      <span class="dot"></span><span class="label">Conectando…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="prevalidar" role="tab">Prevalidación</button>
+    <button class="tab" data-tab="clasificar" role="tab">Clasificador</button>
+    <button class="tab" data-tab="roi" role="tab">ROI</button>
+    <button class="tab" data-tab="auditoria" role="tab">Auditoría</button>
+    <button class="tab" data-tab="sistema" role="tab">Sistema</button>
+  </nav>
+
+  <main>
+    <!-- ======================= PREVALIDACIÓN ======================= -->
+    <section id="tab-prevalidar" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>1 · Factura comercial</h2>
+            <select id="ejemplo" aria-label="Cargar ejemplo"><option value="">Cargar ejemplo…</option></select>
+          </div>
+          <textarea id="factura" rows="14" spellcheck="false" placeholder="Pega aquí el texto de la factura o sube un PDF/TXT"></textarea>
+          <div class="row">
+            <label class="file">
+              <input type="file" id="archivo" accept=".pdf,.txt">
+              <span>Subir PDF o TXT</span>
+            </label>
+            <span class="hint" id="archivo-info">El PDF debe tener capa de texto.</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>2 · Borrador del pedimento (JSON)</h2></div>
+          <textarea id="pedimento" rows="14" spellcheck="false" placeholder='{"incoterm": "FOB", "partidas": [...]}'></textarea>
+          <div class="row">
+            <label class="inline">Analista <input id="usuario" value="analista01" maxlength="60"></label>
+            <button class="primary" id="btn-prevalidar">Prevalidar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultado" class="card hidden" aria-live="polite">
+        <div class="card-head">
+          <h2>3 · Resultado</h2>
+          <span id="estado" class="badge"></span>
+        </div>
+        <div class="kpis" id="resumen"></div>
+        <h3>Sugerencias por partida</h3>
+        <div class="table-wrap"><table id="tabla-partidas">
+          <thead><tr><th>#</th><th>Descripción (factura)</th><th>Declarada</th><th>Sugerida por IA</th>
+            <th>Confianza</th><th>Revisión</th><th>Decisión del analista</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <h3>Hallazgos de la validación cruzada</h3>
+        <ul id="hallazgos" class="hallazgos"></ul>
+        <p class="nota" id="nota"></p>
+      </div>
+    </section>
+
+    <!-- ======================= CLASIFICADOR ======================= -->
+    <section id="tab-clasificar" class="panel">
+      <div class="card">
+        <div class="card-head"><h2>Sugerencia de fracción arancelaria</h2></div>
+        <div class="row">
+          <input id="desc" class="grow" maxlength="2000" placeholder="Ej. Válvula solenoide de latón 1/2 pulgada 24VDC">
+          <button class="primary" id="btn-clasificar">Clasificar</button>
+        </div>
+        <div id="clasif-res"></div>
+      </div>
+    </section>
+
+    <!-- ======================= ROI ======================= -->
+    <section id="tab-roi" class="panel">
+      <div class="grid-2 roi">
+        <div class="card">
+          <div class="card-head"><h2>Supuestos</h2>
+            <div class="seg" id="escenarios">
+              <button data-esc="pesimista">Pesimista</button>
+              <button data-esc="base" class="on">Base</button>
+              <button data-esc="optimista">Optimista</button>
+            </div>
+          </div>
+          <div id="sliders"></div>
+          <p class="hint">Modelo financiero de la Fase I replicado en la API (POST /api/roi).</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Indicadores a 3 años</h2></div>
+          <div class="kpis" id="roi-kpis"></div>
+          <h3>Flujo acumulado (MXN)</h3>
+          <div id="roi-chart" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= AUDITORÍA ======================= -->
+    <section id="tab-auditoria" class="panel">
+      <div class="card">
+        <div class="card-head"><h2>Métricas de uso</h2><button id="btn-auditoria">Actualizar</button></div>
+        <div class="kpis" id="met-kpis"></div>
+        <div class="table-wrap"><table id="tabla-usuarios">
+          <thead><tr><th>Usuario</th><th>Decisiones</th><th>Tasa de aceptación</th><th>Alerta R3</th></tr></thead>
+          <tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Registro de prevalidaciones</h2></div>
+        <div class="table-wrap"><table id="tabla-auditoria">
+          <thead><tr><th>Fecha (UTC)</th><th>Factura</th><th>Estado</th><th>Decisiones</th><th>ID</th></tr></thead>
+          <tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ======================= SISTEMA ======================= -->
+    <section id="tab-sistema" class="panel">
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h2>Servicio</h2></div><dl id="sis-servicio" class="dl"></dl></div>
+        <div class="card"><div class="card-head"><h2>Modelo</h2></div><dl id="sis-modelo" class="dl"></dl></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Prototipo académico · Catálogo de fracciones ilustrativo · Grupo Aduanal Frontera (ficticio)</footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

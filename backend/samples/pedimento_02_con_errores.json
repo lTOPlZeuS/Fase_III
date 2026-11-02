@@ -1,0 +1,14 @@
+{
+  "numero": "26 47 3456 6001235",
+  "clave": "A1",
+  "incoterm": "CIF",
+  "pais_origen": "CN",
+  "moneda": "USD",
+  "tipo_cambio": 1.825,
+  "peso_bruto_kg": 150.0,
+  "partidas": [
+    {"secuencia": 1, "fraccion": "8471.30.01", "nico": "00", "descripcion": "Laptops", "cantidad": 60, "umt": "KILO", "valor_usd": 27300.00, "permisos": []},
+    {"secuencia": 2, "fraccion": "8504.40.99", "nico": "00", "descripcion": "Interruptores", "cantidad": 400, "umt": "PIEZA", "valor_usd": 480.00, "permisos": ["NOM-001-SCFI-2018"]},
+    {"secuencia": 3, "fraccion": "8542.31.01", "nico": "00", "descripcion": "Microcontroladores", "cantidad": 200, "umt": "PIEZA", "valor_usd": 370.00, "permisos": []}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "numero": "26 16 3456 6007788",
+  "clave": "A1",
+  "incoterm": "CIF",
+  "pais_origen": "VN",
+  "moneda": "USD",
+  "tipo_cambio": 18.25,
+  "peso_bruto_kg": 640.0,
+  "partidas": [
+    {"secuencia": 1, "fraccion": "6109.10.01", "nico": "00", "descripcion": "Camisetas de algodón", "cantidad": 3000, "umt": "PIEZA", "valor_usd": 6300.00, "permisos": ["NOM-004-SE-2021", "Padrón de Importadores Sectorial (textil)"]},
+    {"secuencia": 2, "fraccion": "6403.99.99", "nico": "00", "descripcion": "Botas de piel", "cantidad": 600, "umt": "PAR", "valor_usd": 11100.00, "permisos": ["NOM-020-SCFI-1997", "Padrón de Importadores Sectorial (calzado)"]}
+  ]
+}

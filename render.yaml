@@ -1,0 +1,31 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec)
+# Crea dos servicios web a partir de los Dockerfiles del repositorio.
+# Después del primer despliegue, ajusta CORS_ORIGINS y API_BASE_URL con las URL reales.
+services:
+  - type: web
+    name: pedimento-seguro-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: render
+      - key: CORS_ORIGINS
+        value: https://pedimento-seguro-web.onrender.com
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: CONFIDENCE_THRESHOLD
+        value: "0.60"
+
+  - type: web
+    name: pedimento-seguro-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: API_BASE_URL
+        value: https://pedimento-seguro-api.onrender.com

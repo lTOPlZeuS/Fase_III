@@ -1,0 +1,17 @@
+COMMERCIAL INVOICE
+Invoice No: INV-2026-0418
+Date: 2026-10-15
+Seller: Norvik Electronics Co., Ltd. (Taipei, Taiwan)
+Buyer: Maquiladora del Norte S.A. de C.V.
+Country of origin: TW
+Incoterm: FOB Kaohsiung
+Currency: USD
+Gross weight: 182.40 kg
+Net weight: 160.00 kg
+
+ITEMS
+1 | Laptop 14" Intel Core i5 16GB RAM 512GB SSD Windows 11 | 60 | PCS | 455.00 | 27,300.00
+2 | Interruptor de palanca 250VAC 10A para panel | 400 | PCS | 1.20 | 480.00
+3 | Microcontrolador 32-bit ARM Cortex-M4 LQFP-64 tape and reel | 2000 | PCS | 1.85 | 3,700.00
+
+Total amount: 31,480.00

@@ -1,0 +1,74 @@
+NOTA: este registro se generó en un entorno sin acceso a Docker Hub; por eso se pasó
+BASE_IMAGE=pedimento-base:py313-local (Python 3.13 con las mismas versiones de requirements.txt).
+El Dockerfile es el mismo; sin el argumento usa python:3.13-slim (imagen oficial).
+
+$ docker compose build
+#9 [web 1/6] FROM docker.io/library/pedimento-base:py313-local@sha256:cec6cf949716dc897650b3d56e82e170f69c6f30fc77895006ae66d6da977e2a
+#9 DONE 0.0s
+#10 [api 2/8] WORKDIR /app
+#11 [api internal] load build context
+#11 DONE 0.0s
+#12 [web 3/6] COPY requirements.txt .
+#12 DONE 0.0s
+#13 [api 3/8] COPY requirements.txt .
+#13 DONE 0.0s
+#14 [api 4/8] RUN pip install -r requirements.txt
+#15 [web 4/6] RUN pip install -r requirements.txt
+#15 DONE 1.7s
+#14 [api 4/8] RUN pip install -r requirements.txt
+#14 DONE 1.7s
+#16 [web 5/6] COPY server.py .
+#16 DONE 0.0s
+#17 [web 6/6] COPY static ./static
+#17 DONE 0.0s
+#18 [api 5/8] COPY app ./app
+#18 DONE 0.1s
+#19 [web] exporting to image
+#20 [api 6/8] COPY ml ./ml
+#20 DONE 0.1s
+#21 [api 7/8] COPY samples ./samples
+#21 DONE 0.0s
+#19 [web] exporting to image
+#19 naming to docker.io/library/pedimento-seguro-web:1.0.0 done
+#19 DONE 0.3s
+#22 [api 8/8] RUN python -m ml.entrenar > /app/ml/entrenamiento.log     && mkdir -p /app/data     && chown -R 10001:10001 /app/data
+#23 [web] resolving provenance for metadata file
+#23 DONE 0.0s
+#22 [api 8/8] RUN python -m ml.entrenar > /app/ml/entrenamiento.log     && mkdir -p /app/data     && chown -R 10001:10001 /app/data
+#22 DONE 6.2s
+#24 [api] exporting to image
+#24 naming to docker.io/library/pedimento-seguro-api:1.0.0 done
+#24 DONE 0.3s
+#25 [api] resolving provenance for metadata file
+#25 DONE 0.0s
+ Image pedimento-seguro-api:1.0.0 Built 
+ Image pedimento-seguro-web:1.0.0 Built 
+
+$ docker images
+pedimento-seguro-api:1.0.0   cade881f7c7c        405MB         96.6MB        
+pedimento-seguro-web:1.0.0   8efa37aec601        400MB         94.9MB        
+
+$ docker compose ps
+NAME            IMAGE                                                                     COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+pedimento-api   sha256:4df75cc24d6ea29bb3a2957f0eaafd4f871dab5b9de02211e4f6e4d6e03ed5ff   "sh -c 'exec python …"   api       About a minute ago   Up About a minute (healthy)   0.0.0.0:8000->8000/tcp
+pedimento-web   sha256:e9b8db76dfe5f3fed928796bcfafe75d5f08ac246769ca5e05fb5f188351c2cd   "sh -c 'exec python …"   web       About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->8080/tcp
+
+$ docker inspect (healthcheck api)
+"healthy"
+$ docker exec pedimento-api id -u
+OCI runtime exec failed: exec failed: unable to start container process: exec: "id": executable file not found in $PATH
+10001
+
+$ docker compose logs api (extracto)
+pedimento-api  | INFO:     172.18.0.1:34790 - "GET /api/metricas HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "f53244e89e0c", "metodo": "GET", "ruta": "/api/metricas", "status": 200, "ms": 0.8}
+pedimento-api  | INFO:     172.18.0.1:43730 - "GET /api/auditoria?limite=50 HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "09472198a386", "metodo": "GET", "ruta": "/api/auditoria", "status": 200, "ms": 1.2}
+pedimento-api  | INFO:     172.18.0.1:43730 - "GET /api/health HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "e15bbd9364a3", "metodo": "GET", "ruta": "/api/health", "status": 200, "ms": 2.6}
+pedimento-api  | INFO:     172.18.0.1:34790 - "GET /api/modelo HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "a4444bb12468", "metodo": "GET", "ruta": "/api/modelo", "status": 200, "ms": 1.1}
+pedimento-api  | INFO:     172.18.0.1:43740 - "GET /api/openapi.json HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "94cc91408979", "metodo": "GET", "ruta": "/api/openapi.json", "status": 200, "ms": 19.0}
+pedimento-api  | INFO:     127.0.0.1:56758 - "GET /api/health HTTP/1.1" 200 OK
+pedimento-api  | {"request_id": "ae6450c520dd", "metodo": "GET", "ruta": "/api/health", "status": 200, "ms": 3.6}

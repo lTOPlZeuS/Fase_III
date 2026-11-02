@@ -1,0 +1,16 @@
+FACTURA COMERCIAL
+Factura No: VN-88213
+Fecha: 2026-10-20
+Proveedor: Saigon Apparel & Footwear JSC
+Comprador: Comercializadora Brisa S.A. de C.V.
+País de origen: Vietnam
+Incoterm: CIF Manzanillo
+Moneda: USD
+Peso bruto: 640.0 kg
+Peso neto: 590.0 kg
+
+PARTIDAS
+1 | Camiseta 100% algodón tejido de punto manga corta talla M | 3000 | PCS | 2.10 | 6,300.00
+2 | Botas de piel para caballero suela de hule | 600 | PAIRS | 18.50 | 11,100.00
+
+Total: 17,400.00

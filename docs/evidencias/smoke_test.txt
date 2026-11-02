@@ -1,0 +1,15 @@
+Prueba de humo · API=http://localhost:8000 · WEB=http://localhost:8080
+  PASA  GET /api/health → status ok, modelo y base de datos disponibles
+  PASA  GET /api/modelo → 20 fracciones, top-1 casos reales 0.975
+  PASA  POST /api/clasificar → 8471.30.01 (confianza 0.9781)
+  PASA  POST /api/prevalidar [Electrónica · pedimento correcto] → LISTO_PARA_REVISION_FINAL
+  PASA  POST /api/prevalidar [Electrónica · pedimento con errores] → CON_DISCREPANCIAS
+  PASA  POST /api/prevalidar [Textil y calzado · sector sensible] → REQUIERE_GLOSADOR
+  PASA  POST /api/decisiones → registrada
+  PASA  GET /api/auditoria/{id} → trazabilidad con decisión humana
+  PASA  GET /api/roi/escenarios → ROI base 122.96 % (igual al Excel)
+  PASA  Entrada inválida → 422
+  PASA  GET http://localhost:8080/ → interfaz web servida
+  PASA  GET /config.js → window.APP_CONFIG = {"apiBaseUrl": "http://localhost:8000"};
+  PASA  CORS: la API acepta solicitudes del frontend (http://localhost:8080)
+Resultado: 13/13 verificaciones aprobadas

@@ -1,0 +1,176 @@
+{
+  "entrenamiento": {
+    "ejemplos": 2240,
+    "clases": 20,
+    "seed": 42
+  },
+  "prueba_sintetica": {
+    "ejemplos": 560,
+    "exactitud": 1.0,
+    "f1_macro": 1.0
+  },
+  "casos_reales": {
+    "ejemplos": 80,
+    "exactitud_top1": 0.975,
+    "exactitud_top3": 1.0,
+    "tasa_escalamiento": 0.35,
+    "precision_no_escaladas": 1.0,
+    "errores_top1": [
+      {
+        "descripcion": "SMPS 48V 10A enclosed type, input 100-240VAC",
+        "esperada": "8504.40.99",
+        "sugerida": "8536.50.99",
+        "confianza": 0.339,
+        "escalada": true
+      },
+      {
+        "descripcion": "USB-A to USB-C cable 1m braided",
+        "esperada": "8544.42.99",
+        "sugerida": "8504.40.99",
+        "confianza": 0.475,
+        "escalada": true
+      }
+    ]
+  },
+  "fuera_de_catalogo": {
+    "ejemplos": 20,
+    "tasa_escalamiento": 1.0,
+    "no_escalados": []
+  },
+  "reporte_por_clase_prueba_sintetica": {
+    "2204.21.04": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "3004.90.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "3923.21.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "3926.90.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "4819.10.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "6109.10.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "6403.99.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "7318.15.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8414.59.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8471.30.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8481.80.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8504.40.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8517.13.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8536.50.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8542.31.01": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8544.42.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8708.29.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "8708.30.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "9031.80.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "9403.20.99": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 28.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 560.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 560.0
+    }
+  },
+  "duracion_entrenamiento_s": 2.17
+}

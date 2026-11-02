@@ -1,0 +1,26 @@
+== Casos extremos contra los contenedores en ejecución (http://localhost:8000) ==
+
+1) 100 solicitudes concurrentes (10 en paralelo) a /api/clasificar
+   100 respuestas HTTP 200
+   tiempo total: 0.94 s
+
+2) Cuerpo de 6 MB (límite 5 MB) → esperado 413
+   HTTP 413
+
+3) JSON mal formado → esperado 400
+   {"error":"El cuerpo no es JSON válido"}  · HTTP 400
+
+4) Mercancía fuera de catálogo → debe escalarse al glosador
+   sugerida 6403.99.99 · confianza 0.251 · escalar True
+   - Confianza 25.1% menor al umbral de 60%
+   - Dos fracciones con probabilidad similar (margen estrecho)
+   - Fracción de sector sensible: revisión obligatoria del glosador
+
+5) Origen no autorizado (CORS) → la API no devuelve Access-Control-Allow-Origin
+   OK: sin Access-Control-Allow-Origin (el navegador bloquea la respuesta)
+
+6) Persistencia: reiniciar el contenedor de la API conserva la auditoría (volumen)
+   prevalidaciones antes: 15 · después del reinicio: 15
+
+7) Configuración por variable de entorno: CONFIDENCE_THRESHOLD=0.999
+   confianza 0.9715 · escalar True · ['Confianza 97.2% menor al umbral de 99.9%']

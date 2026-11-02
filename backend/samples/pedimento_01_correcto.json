@@ -1,0 +1,14 @@
+{
+  "numero": "26 47 3456 6001234",
+  "clave": "A1",
+  "incoterm": "FOB",
+  "pais_origen": "TW",
+  "moneda": "USD",
+  "tipo_cambio": 18.25,
+  "peso_bruto_kg": 182.4,
+  "partidas": [
+    {"secuencia": 1, "fraccion": "8471.30.01", "nico": "00", "descripcion": "Laptops", "cantidad": 60, "umt": "PIEZA", "valor_usd": 27300.00, "permisos": ["NOM-019-SCFI-1998"]},
+    {"secuencia": 2, "fraccion": "8536.50.99", "nico": "00", "descripcion": "Interruptores", "cantidad": 400, "umt": "PIEZA", "valor_usd": 480.00, "permisos": []},
+    {"secuencia": 3, "fraccion": "8542.31.01", "nico": "00", "descripcion": "Microcontroladores", "cantidad": 2000, "umt": "PIEZA", "valor_usd": 3700.00, "permisos": []}
+  ]
+}
