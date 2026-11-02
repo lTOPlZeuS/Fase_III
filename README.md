@@ -20,7 +20,7 @@ valida y el agente aduanal firma.
 flowchart LR
     U[Analista / glosador<br>navegador] -->|HTTP :8080| W[Contenedor web<br>Starlette · HTML/JS]
     U -->|fetch JSON · CORS<br>HTTP :8000| A[Contenedor api<br>Starlette + Uvicorn]
-    W -. /config.js con API_BASE_URL .-> U
+    W -.->|"/config.js con API_BASE_URL"| U
     subgraph api [Backend]
       A --> E[Extractor de facturas<br>texto / PDF]
       A --> C[Clasificador<br>TF-IDF + regresión logística]
