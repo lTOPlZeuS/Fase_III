@@ -18,7 +18,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from starlette.routing import Route
 
 from . import __version__, catalogo, roi
@@ -26,6 +26,7 @@ from .auditoria import Auditoria
 from .clasificador import ClasificadorLocal
 from .config import BASE_DIR, get_settings
 from .extractor import extraer_factura, texto_de_pdf
+from .monitoreo import Metricas, VentanaDeriva, ruta_normalizada
 from .pipeline import prevalidar as ejecutar_prevalidacion
 from .schemas import ClasificarRequest, DecisionRequest, ExtraerRequest, PrevalidarRequest, ValidarRequest
 from .validador import estado_global, validar
@@ -74,8 +75,11 @@ async def listar_catalogo(request: Request) -> JSONResponse:
 
 async def clasificar(request: Request) -> JSONResponse:
     req = await _json(request, ClasificarRequest)
-    res = await run_in_threadpool(_estado(request).clasificador.clasificar, req.descripcion, req.top_k)
-    return JSONResponse({"descripcion": req.descripcion, **res.to_dict()})
+    st = _estado(request)
+    res = await run_in_threadpool(st.clasificador.clasificar, req.descripcion, req.top_k)
+    cuerpo = res.to_dict()
+    _observar_clasificacion(st, cuerpo)
+    return JSONResponse({"descripcion": req.descripcion, **cuerpo})
 
 
 async def extraer(request: Request) -> JSONResponse:
@@ -118,6 +122,9 @@ async def prevalidar(request: Request) -> JSONResponse:
     resultado = await run_in_threadpool(
         ejecutar_prevalidacion, st.clasificador, st.auditoria, req.pedimento.model_dump(),
         req.texto_factura, req.factura.model_dump() if req.factura else None)
+    for c in resultado["clasificaciones"]:
+        _observar_clasificacion(st, c)
+    st.metricas.observar_prevalidacion(resultado["estado"])
     return JSONResponse(resultado, status_code=201)
 
 
@@ -128,6 +135,7 @@ async def registrar_decision(request: Request) -> JSONResponse:
         raise HTTPException(404, "La prevalidación no existe")
     did = st.auditoria.registrar_decision(req.prevalidacion_id, req.partida, req.campo, req.valor_sugerido,
                                           req.decision, req.valor_final, req.usuario, req.comentario)
+    st.metricas.observar_decision(req.decision)
     return JSONResponse({"id": did, "registrado": True}, status_code=201)
 
 
@@ -148,6 +156,47 @@ async def detalle_auditoria(request: Request) -> JSONResponse:
 
 async def metricas(request: Request) -> JSONResponse:
     return JSONResponse(_estado(request).auditoria.metricas(settings.alerta_aceptacion))
+
+
+def _observar_clasificacion(st, c: dict) -> None:
+    """Alimenta métricas y ventana de deriva con una clasificación en operación."""
+    st.metricas.observar_clasificacion(c["confianza"], c["escalar_a_glosador"])
+    st.ventana.registrar(c["confianza"], c["justificacion"]["cobertura_vocabulario"],
+                         c["escalar_a_glosador"], c["fraccion_sugerida"])
+
+
+def _integridad_cacheada(st, ttl: float = 30.0) -> dict:
+    """La verificación recorre toda la cadena (O(n)); se reutiliza unos segundos entre scrapes."""
+    ahora = time.monotonic()
+    if st.integridad_cache is None or ahora - st.integridad_cache[0] > ttl:
+        st.integridad_cache = (ahora, st.auditoria.verificar_integridad())
+    return st.integridad_cache[1]
+
+
+async def integridad_auditoria(request: Request) -> JSONResponse:
+    return JSONResponse(await run_in_threadpool(_estado(request).auditoria.verificar_integridad))
+
+
+async def monitoreo(request: Request) -> JSONResponse:
+    """Resumen operativo para el panel: modelo en servicio, tráfico, deriva e integridad de la auditoría."""
+    st = _estado(request)
+    deriva = st.ventana.evaluar(st.clasificador.referencia_deriva)
+    return JSONResponse({
+        "version_app": __version__, "entorno": settings.app_env,
+        "modelo": {**st.clasificador.identidad(), "politica": {
+            "umbral_confianza": st.clasificador.umbral_confianza, "margen_minimo": st.clasificador.margen_minimo,
+            "cobertura_minima": st.clasificador.cobertura_minima}},
+        "trafico": st.metricas.resumen(),
+        "deriva": deriva,
+        "integridad_auditoria": await run_in_threadpool(_integridad_cacheada, st),
+    })
+
+
+async def prometheus(request: Request) -> PlainTextResponse:
+    st = _estado(request)
+    cuerpo = st.metricas.render_prometheus(st.clasificador.identidad(), st.ventana.evaluar(st.clasificador.referencia_deriva),
+                                           await run_in_threadpool(_integridad_cacheada, st), __version__)
+    return PlainTextResponse(cuerpo, media_type="text/plain; version=0.0.4; charset=utf-8")
 
 
 async def ejemplos(request: Request) -> JSONResponse:
@@ -207,6 +256,9 @@ _DOC_RUTAS = [
     ("get", "/api/auditoria", "Lista las prevalidaciones registradas (?limite=50)", None),
     ("get", "/api/auditoria/{pid}", "Detalle de una prevalidación con sus decisiones", None),
     ("get", "/api/metricas", "Métricas de uso y alerta de sesgo de automatización (riesgo R3)", None),
+    ("get", "/api/auditoria/integridad", "Verifica la cadena de hashes de la bitácora de auditoría", None),
+    ("get", "/api/monitoreo", "Resumen operativo: modelo en servicio, tráfico, deriva e integridad de la auditoría", None),
+    ("get", "/metrics", "Métricas en formato Prometheus (scrape)", None),
     ("get", "/api/ejemplos", "Facturas y pedimentos de ejemplo para demostración", None),
     ("get", "/api/roi/escenarios", "ROI, VPN, TIR y recuperación de los tres escenarios de la Fase I", None),
     ("post", "/api/roi", "Recalcula el modelo financiero con supuestos personalizados", roi.Supuestos),
@@ -283,17 +335,26 @@ class LimiteYBitacora:
         try:
             await self.app(scope, receive, _send)
         finally:
+            seg = time.perf_counter() - t0
+            m = getattr(scope.get("app"), "state", None) and getattr(scope["app"].state, "metricas", None)
+            if m is not None and scope["path"] != "/metrics":
+                m.observar_http(scope["method"], ruta_normalizada(scope["path"]), estado["code"], seg)
             log.info(json.dumps({"request_id": rid, "metodo": scope["method"], "ruta": scope["path"],
-                                 "status": estado["code"],
-                                 "ms": round((time.perf_counter() - t0) * 1000, 1)}))
+                                 "status": estado["code"], "ms": round(seg * 1000, 1)}))
 
 
 @asynccontextmanager
 async def lifespan(app: Starlette):
     app.state.auditoria = Auditoria(settings.db_path)
-    app.state.clasificador = ClasificadorLocal(settings.model_path, umbral_confianza=settings.umbral_confianza)
+    app.state.clasificador = ClasificadorLocal(settings.model_path, umbral_confianza=settings.umbral_confianza,
+                                               margen_minimo=settings.margen_minimo,
+                                               cobertura_minima=settings.cobertura_minima)
+    ref = app.state.clasificador.referencia_deriva or {}
+    app.state.metricas = Metricas()
+    app.state.ventana = VentanaDeriva(int(ref.get("umbrales", {}).get("ventana_max", 2000)))
+    app.state.integridad_cache = None
     log.info(json.dumps({"evento": "inicio", "version": __version__, "entorno": settings.app_env,
-                         "modelo": settings.model_path}))
+                         "modelo": app.state.clasificador.identidad()}))
     yield
 
 
@@ -307,7 +368,10 @@ routes = [
     Route("/api/prevalidar", prevalidar, methods=["POST"]),
     Route("/api/decisiones", registrar_decision, methods=["POST"]),
     Route("/api/auditoria", listar_auditoria, methods=["GET"]),
+    Route("/api/auditoria/integridad", integridad_auditoria, methods=["GET"]),
     Route("/api/auditoria/{pid}", detalle_auditoria, methods=["GET"]),
+    Route("/api/monitoreo", monitoreo, methods=["GET"]),
+    Route("/metrics", prometheus, methods=["GET"]),
     Route("/api/metricas", metricas, methods=["GET"]),
     Route("/api/ejemplos", ejemplos, methods=["GET"]),
     Route("/api/roi/escenarios", roi_escenarios, methods=["GET"]),

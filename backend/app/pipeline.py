@@ -42,6 +42,7 @@ def prevalidar(clasificador: ClasificadorBase, auditoria: Auditoria, pedimento: 
     }
     resultado = {
         "estado": estado,
+        "modelo": clasificador.identidad(),   # linaje: qué modelo produjo estas sugerencias
         "resumen": resumen,
         "factura_extraida": factura,
         "clasificaciones": [{"secuencia": s, **c} for s, c in clasificaciones.items()],

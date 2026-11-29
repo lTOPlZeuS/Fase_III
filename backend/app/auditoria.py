@@ -4,9 +4,16 @@ Guarda cada prevalidación (documento fuente, datos extraídos, sugerencias,
 hallazgos) y cada decisión humana (aceptar, corregir, rechazar) con su autor.
 Usa SQLite para el prototipo; en la nube se recomienda un volumen persistente o
 una base administrada (ver manual de despliegue).
+
+Integridad (Fase III): cada alta se encadena con un hash SHA-256 que incluye el hash del evento
+anterior (tabla `cadena`). Modificar o borrar un registro después de escrito rompe la cadena y
+`verificar_integridad()` lo detecta. Límite conocido: quien borre la COLA de la cadena junto con
+sus registros no deja rastro interno; por eso el último hash se publica en la métrica
+`pedimento_auditoria_eventos`/bitácora para anclarlo fuera de la base de datos.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -36,7 +43,26 @@ CREATE TABLE IF NOT EXISTS decisiones (
     comentario TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_dec_usuario ON decisiones(usuario);
+CREATE TABLE IF NOT EXISTS cadena (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo TEXT NOT NULL CHECK (tipo IN ('prevalidacion','decision')),
+    registro_id TEXT NOT NULL UNIQUE,
+    creado_en TEXT NOT NULL,
+    hash_prev TEXT NOT NULL,
+    hash TEXT NOT NULL
+);
 """
+GENESIS = "0" * 64
+_COLUMNAS = {
+    "prevalidacion": ("prevalidaciones", ("id", "creado_en", "numero_factura", "hash_documento", "estado", "resultado")),
+    "decision": ("decisiones", ("id", "prevalidacion_id", "creado_en", "partida", "campo", "valor_sugerido",
+                                "decision", "valor_final", "usuario", "comentario")),
+}
+
+
+def _hash_evento(hash_prev: str, tipo: str, campos: list) -> str:
+    canonico = json.dumps(campos, ensure_ascii=False, separators=(",", ":"), default=str)
+    return hashlib.sha256(f"{hash_prev}|{tipo}|{canonico}".encode()).hexdigest()
 
 
 def _ahora() -> str:
@@ -53,14 +79,22 @@ class Auditoria:
         self._con.executescript(_ESQUEMA)
         self._con.commit()
 
+    def _encadenar(self, tipo: str, campos: list) -> None:
+        """Agrega el evento a la cadena. Debe llamarse con el cerrojo tomado y antes del commit."""
+        ultimo = self._con.execute("SELECT hash FROM cadena ORDER BY seq DESC LIMIT 1").fetchone()
+        previo = ultimo[0] if ultimo else GENESIS
+        self._con.execute("INSERT INTO cadena (tipo, registro_id, creado_en, hash_prev, hash) VALUES (?,?,?,?,?)",
+                          (tipo, campos[0], campos[2] if tipo == "decision" else campos[1], previo,
+                           _hash_evento(previo, tipo, campos)))
+
     def registrar_prevalidacion(self, numero_factura: str | None, hash_documento: str,
                                 estado: str, resultado: dict) -> str:
         pid = str(uuid.uuid4())
+        creado, cuerpo = _ahora(), json.dumps(resultado, ensure_ascii=False)
         with self._lock:
-            self._con.execute(
-                "INSERT INTO prevalidaciones VALUES (?,?,?,?,?,?)",
-                (pid, _ahora(), numero_factura, hash_documento, estado,
-                 json.dumps(resultado, ensure_ascii=False)))
+            self._con.execute("INSERT INTO prevalidaciones VALUES (?,?,?,?,?,?)",
+                              (pid, creado, numero_factura, hash_documento, estado, cuerpo))
+            self._encadenar("prevalidacion", [pid, creado, numero_factura, hash_documento, estado, cuerpo])
             self._con.commit()
         return pid
 
@@ -85,14 +119,49 @@ class Auditoria:
     def registrar_decision(self, prevalidacion_id: str, partida: int, campo: str, valor_sugerido: str | None,
                            decision: str, valor_final: str | None, usuario: str,
                            comentario: str | None = None) -> str:
-        did = str(uuid.uuid4())
+        did, creado = str(uuid.uuid4()), _ahora()
+        campos = [did, prevalidacion_id, creado, partida, campo, valor_sugerido, decision, valor_final, usuario, comentario]
         with self._lock:
-            self._con.execute(
-                "INSERT INTO decisiones VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (did, prevalidacion_id, _ahora(), partida, campo, valor_sugerido, decision,
-                 valor_final, usuario, comentario))
+            self._con.execute("INSERT INTO decisiones VALUES (?,?,?,?,?,?,?,?,?,?)", tuple(campos))
+            self._encadenar("decision", campos)
             self._con.commit()
         return did
+
+    def verificar_integridad(self) -> dict:
+        """Recalcula la cadena completa. Detecta registros modificados, eliminados o insertados sin cadena."""
+        with self._lock:
+            eventos = self._con.execute("SELECT * FROM cadena ORDER BY seq").fetchall()
+            previo, error = GENESIS, None
+            for e in eventos:
+                tabla, cols = _COLUMNAS[e["tipo"]]
+                fila = self._con.execute(f"SELECT {', '.join(cols)} FROM {tabla} WHERE id = ?", (e["registro_id"],)).fetchone()
+                motivo = None
+                if e["hash_prev"] != previo:
+                    motivo = "enlace roto: falta o cambió un evento anterior"
+                elif fila is None:
+                    motivo = "el registro fue eliminado"
+                elif _hash_evento(previo, e["tipo"], list(tuple(fila))) != e["hash"]:
+                    motivo = "el registro fue modificado después de escribirse"
+                if motivo:
+                    error = {"seq": e["seq"], "tipo": e["tipo"], "registro_id": e["registro_id"], "motivo": motivo}
+                    break
+                previo = e["hash"]
+            genesis_en = eventos[0]["creado_en"] if eventos else None
+            sin_cadena = legado = 0
+            for tabla, _ in _COLUMNAS.values():
+                for r in self._con.execute(f"SELECT t.creado_en FROM {tabla} t LEFT JOIN cadena c ON c.registro_id = t.id "
+                                           "WHERE c.registro_id IS NULL"):
+                    sin_cadena += 1
+                    legado += genesis_en is None or r["creado_en"] < genesis_en
+            sospechosos = sin_cadena - legado
+            return {
+                "integra": error is None and sospechosos == 0,
+                "eventos": len(eventos),
+                "ultimo_hash": eventos[-1]["hash"] if eventos else GENESIS,
+                "primer_error": error,
+                "registros_sin_cadena": sospechosos,
+                "registros_legado": legado,
+            }
 
     def metricas(self, alerta_aceptacion: float = 0.98, minimo_decisiones: int = 20) -> dict:
         total_prev = self._con.execute("SELECT COUNT(*) FROM prevalidaciones").fetchone()[0]

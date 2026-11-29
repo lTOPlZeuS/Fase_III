@@ -20,10 +20,18 @@ class Settings:
     db_path: str = field(default_factory=lambda: os.getenv("DB_PATH", str(BASE_DIR / "data" / "auditoria.db")))
     cors_origins: list[str] = field(default_factory=lambda: _lista(os.getenv(
         "CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080")))
-    umbral_confianza: float = field(default_factory=lambda: float(os.getenv("CONFIDENCE_THRESHOLD", "0.60")))
+    # None = usar la política con la que el modelo fue evaluado y aprobado (guardada en el artefacto)
+    umbral_confianza: float | None = field(default_factory=lambda: _opcional("CONFIDENCE_THRESHOLD"))
+    margen_minimo: float | None = field(default_factory=lambda: _opcional("MARGIN_MIN"))
+    cobertura_minima: float | None = field(default_factory=lambda: _opcional("COVERAGE_MIN"))
     max_body_bytes: int = field(default_factory=lambda: int(os.getenv("MAX_BODY_BYTES", str(5 * 1024 * 1024))))
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
     alerta_aceptacion: float = field(default_factory=lambda: float(os.getenv("ACCEPTANCE_ALERT", "0.98")))
+
+
+def _opcional(nombre: str) -> float | None:
+    valor = os.getenv(nombre)
+    return float(valor) if valor not in (None, "") else None
 
 
 def get_settings() -> Settings:
