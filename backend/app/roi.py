@@ -89,7 +89,7 @@ def calcular(s: Supuestos) -> dict:
     inversion = s.inversion_inicial * s.multiplicador_inversion
     recurrente = s.costos_recurrentes * s.multiplicador_costos
     costos = [inversion, recurrente, recurrente, recurrente]
-    flujo = [b - c for b, c in zip(beneficios, costos)]
+    flujo = [b - c for b, c in zip(beneficios, costos, strict=False)]
     acumulado = [sum(flujo[: i + 1]) for i in range(4)]
     total_b, total_c = sum(beneficios), sum(costos)
 

@@ -7,7 +7,7 @@ verificarse contra la TIGIE/LIGIE vigente, sus NICO y el Anexo 2.2.1/2.4.1.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass(frozen=True)

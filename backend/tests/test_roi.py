@@ -43,8 +43,8 @@ def test_flujo_base_igual_al_business_case():
 
 def test_sensibilidad_igual_a_excel():
     tabla = roi.sensibilidad()["roi"]
-    for fila_py, fila_xl in zip(tabla, SENSIBILIDAD_EXCEL):
-        for a, b in zip(fila_py, fila_xl):
+    for fila_py, fila_xl in zip(tabla, SENSIBILIDAD_EXCEL, strict=False):
+        for a, b in zip(fila_py, fila_xl, strict=False):
             assert a == pytest.approx(b, abs=1e-6)
 
 

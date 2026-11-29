@@ -1,6 +1,5 @@
 """Pruebas de integración de la API (endpoints, contratos, errores y casos extremos)."""
 import io
-import json
 import threading
 
 from pypdf import PdfWriter

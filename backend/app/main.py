@@ -13,13 +13,13 @@ from contextlib import asynccontextmanager
 
 from pydantic import BaseModel, ValidationError
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
-from starlette.concurrency import run_in_threadpool
 
 from . import __version__, catalogo, roi
 from .auditoria import Auditoria
@@ -27,8 +27,7 @@ from .clasificador import ClasificadorLocal
 from .config import BASE_DIR, get_settings
 from .extractor import extraer_factura, texto_de_pdf
 from .pipeline import prevalidar as ejecutar_prevalidacion
-from .schemas import (ClasificarRequest, DecisionRequest, ExtraerRequest, PrevalidarRequest,
-                      ValidarRequest)
+from .schemas import ClasificarRequest, DecisionRequest, ExtraerRequest, PrevalidarRequest, ValidarRequest
 from .validador import estado_global, validar
 
 settings = get_settings()
@@ -44,7 +43,7 @@ async def _json(request: Request, modelo: type[BaseModel]) -> BaseModel:
     try:
         datos = json.loads(cuerpo or b"null")
     except (json.JSONDecodeError, UnicodeDecodeError):
-        raise HTTPException(400, "El cuerpo no es JSON válido")
+        raise HTTPException(400, "El cuerpo no es JSON válido") from None
     if not isinstance(datos, dict):
         raise HTTPException(400, "Se esperaba un objeto JSON")
     return modelo.model_validate(datos)
@@ -93,14 +92,14 @@ async def extraer(request: Request) -> JSONResponse:
             try:
                 texto = await run_in_threadpool(texto_de_pdf, contenido)
             except Exception:
-                raise HTTPException(422, "No se pudo leer el PDF (¿está dañado o protegido?)")
+                raise HTTPException(422, "No se pudo leer el PDF (¿está dañado o protegido?)") from None
             if not texto.strip():
                 raise HTTPException(422, "El PDF no tiene capa de texto (escaneo). Requiere OCR o captura manual")
         else:
             try:
                 texto = contenido.decode("utf-8")
             except UnicodeDecodeError:
-                raise HTTPException(415, "Formato no soportado: usa PDF con texto o .txt en UTF-8")
+                raise HTTPException(415, "Formato no soportado: usa PDF con texto o .txt en UTF-8") from None
     else:
         texto = (await _json(request, ExtraerRequest)).texto
     return JSONResponse(extraer_factura(texto))
@@ -136,7 +135,7 @@ async def listar_auditoria(request: Request) -> JSONResponse:
     try:
         limite = min(max(int(request.query_params.get("limite", 50)), 1), 500)
     except ValueError:
-        raise HTTPException(400, "'limite' debe ser un número entero")
+        raise HTTPException(400, "'limite' debe ser un número entero") from None
     return JSONResponse({"prevalidaciones": _estado(request).auditoria.listar(limite)})
 
 

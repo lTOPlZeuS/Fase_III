@@ -128,7 +128,7 @@ def _parsear_partidas(lineas: list[str]) -> list[dict]:
 
 def extraer_factura(texto: str) -> dict:
     """Regresa un diccionario con los campos de la factura y advertencias de extracción."""
-    lineas = [l for l in str(texto).splitlines() if l.strip()]
+    lineas = [ln for ln in str(texto).splitlines() if ln.strip()]
     datos: dict[str, Any] = {}
     for campo, etiquetas in ETIQUETAS.items():
         datos[campo] = _buscar_campo(lineas, etiquetas)

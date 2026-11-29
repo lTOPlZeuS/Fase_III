@@ -11,6 +11,7 @@ marca cuándo la partida debe escalarse al glosador.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -39,14 +40,19 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", texto).strip()
 
 
-def construir_pipeline(seed: int = 42) -> Pipeline:
+def construir_pipeline(seed: int = 42, c: float = 8.0, palabras_ngram: tuple[int, int] = (1, 2),
+                       caracteres_ngram: tuple[int, int] = (3, 5), caracteres_min_df: int = 2,
+                       max_iter: int = 3000) -> Pipeline:
+    """Construye el pipeline de sklearn. Los valores por defecto reproducen la Fase II;
+    el pipeline de MLOps los toma de ml/params.yaml para que cada cambio sea trazable."""
     features = FeatureUnion([
-        ("palabras", TfidfVectorizer(preprocessor=normalizar, ngram_range=(1, 2),
+        ("palabras", TfidfVectorizer(preprocessor=normalizar, ngram_range=tuple(palabras_ngram),
                                      min_df=1, sublinear_tf=True)),
         ("caracteres", TfidfVectorizer(preprocessor=normalizar, analyzer="char_wb",
-                                       ngram_range=(3, 5), min_df=2, sublinear_tf=True)),
+                                       ngram_range=tuple(caracteres_ngram), min_df=caracteres_min_df,
+                                       sublinear_tf=True)),
     ])
-    modelo = LogisticRegression(C=8.0, max_iter=3000, random_state=seed)
+    modelo = LogisticRegression(C=c, max_iter=max_iter, random_state=seed)
     return Pipeline([("features", features), ("modelo", modelo)])
 
 
@@ -97,20 +103,31 @@ class ResultadoClasificacion:
 class ClasificadorBase(Protocol):
     def clasificar(self, descripcion: str, top_k: int = 3) -> ResultadoClasificacion: ...
     def info(self) -> dict: ...
+    def identidad(self) -> dict: ...
 
 
 class ClasificadorLocal:
     """Motor local basado en scikit-learn (sin enviar datos a terceros)."""
 
-    def __init__(self, ruta_modelo: str | Path, umbral_confianza: float = 0.60,
-                 margen_minimo: float = 0.15, cobertura_minima: float = 0.34):
-        artefacto = joblib.load(ruta_modelo)
+    def __init__(self, ruta_modelo: str | Path, umbral_confianza: float | None = None,
+                 margen_minimo: float | None = None, cobertura_minima: float | None = None):
+        ruta = Path(ruta_modelo)
+        artefacto = joblib.load(ruta)
+        self.sha256: str = hashlib.sha256(ruta.read_bytes()).hexdigest()
         self.pipeline: Pipeline = artefacto["pipeline"]
         self.metricas: dict = artefacto.get("metricas", {})
         self.version: str = artefacto.get("version", "desconocida")
-        self.umbral_confianza = umbral_confianza
-        self.margen_minimo = margen_minimo
-        self.cobertura_minima = cobertura_minima
+        self.linaje: dict = artefacto.get("linaje", {})
+        self.referencia_deriva: dict | None = artefacto.get("referencia_deriva")
+        # Consistencia entrenamiento-servicio: si no se fuerza por configuración, el servicio
+        # usa exactamente la política de escalamiento con la que el modelo fue evaluado y aprobado.
+        politica = artefacto.get("escalamiento", {})
+        self.umbral_confianza = umbral_confianza if umbral_confianza is not None \
+            else politica.get("umbral_confianza", 0.60)
+        self.margen_minimo = margen_minimo if margen_minimo is not None \
+            else politica.get("margen_minimo", 0.15)
+        self.cobertura_minima = cobertura_minima if cobertura_minima is not None \
+            else politica.get("cobertura_minima", 0.34)
         union: FeatureUnion = self.pipeline.named_steps["features"]
         self._vec_palabras: TfidfVectorizer = dict(union.transformer_list)["palabras"]
         self._vocab = set(self._vec_palabras.vocabulary_)
@@ -176,11 +193,17 @@ class ClasificadorLocal:
             rrna=list(fr.rrna) if fr else [],
         )
 
+    def identidad(self) -> dict:
+        """Identificador corto del modelo en servicio; se guarda en cada registro de auditoría."""
+        return {"version": self.version, "sha256": self.sha256[:16], "huella": self.linaje.get("huella")}
+
     def info(self) -> dict:
         return {
             "motor": "local-sklearn",
             "algoritmo": "TF-IDF (palabras 1-2 + caracteres 3-5) + regresión logística",
             "version": self.version,
+            "sha256": self.sha256,
+            "linaje": self.linaje,
             "clases": len(self._lr.classes_),
             "umbral_confianza": self.umbral_confianza,
             "margen_minimo": self.margen_minimo,

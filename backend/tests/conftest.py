@@ -10,6 +10,7 @@ _tmp = tempfile.mkdtemp(prefix="pedimento_test_")
 os.environ.setdefault("DB_PATH", os.path.join(_tmp, "auditoria_test.db"))
 os.environ.setdefault("CORS_ORIGINS", "http://localhost:8080")
 os.environ.setdefault("MAX_BODY_BYTES", str(1024 * 1024))
+os.environ.setdefault("REPORT_DIR", os.path.join(_tmp, "reportes"))  # las pruebas no ensucian ml/reportes
 
 MODELO = BASE / "ml" / "artefactos" / "modelo.joblib"
 if not Path(os.getenv("MODEL_PATH", MODELO)).exists():  # entrena si el artefacto no existe

@@ -11,7 +11,7 @@ import json
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 _ESQUEMA = """
@@ -40,7 +40,7 @@ CREATE INDEX IF NOT EXISTS idx_dec_usuario ON decisiones(usuario);
 
 
 def _ahora() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class Auditoria:

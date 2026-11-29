@@ -1,0 +1,56 @@
+# Única fuente de verdad del ciclo de vida del modelo (se versiona en Git).
+# Cualquier cambio aquí cambia la huella del modelo y pasa por revisión en un pull request.
+
+semilla: 42
+
+datos:
+  prueba_fraccion: 0.20        # proporción del sintético reservada para la prueba sintética
+  balance_minimo: 0.50         # min(ejemplos por clase) / max(ejemplos por clase)
+  largo_min: 3
+  largo_max: 2000
+  duplicados_max: 0.05         # proporción máxima de duplicados exactos en entrenamiento (advertencia)
+  ejemplos_min_por_clase: 20
+
+modelo:
+  algoritmo: regresion_logistica
+  C: 8.0
+  max_iter: 3000
+  palabras_ngram: [1, 2]
+  caracteres_ngram: [3, 5]
+  caracteres_min_df: 2
+
+# Política de escalamiento al glosador: viaja dentro del artefacto, de modo que el servicio
+# usa exactamente lo que la compuerta de calidad evaluó.
+escalamiento:
+  umbral_confianza: 0.60
+  margen_minimo: 0.15
+  cobertura_minima: 0.34
+
+# Compuerta de calidad: si algún criterio falla, el pipeline termina con error y el modelo
+# no se registra, no se empaqueta en una imagen y no puede promoverse.
+compuerta:
+  top1_min: 0.90                       # casos redactados a mano (prueba)
+  top3_min: 0.97
+  precision_no_escaladas_min: 0.97     # riesgo R1: lo que llega sin aviso debe ser correcto
+  errores_silenciosos_max: 0           # errores top-1 que NO se escalaron (validación y prueba)
+  fuera_catalogo_escalado_min: 0.90    # riesgo R1: mercancía desconocida siempre a revisión
+  latencia_p95_ms_max: 50
+  tamano_modelo_mb_max: 25
+  regresion_top1_tolerancia: 0.02      # vs. modelo en producción
+  regresion_automatizacion_tolerancia: 0.05
+
+# Monitoreo de deriva en operación (PSI = índice de estabilidad poblacional)
+deriva:
+  psi_advertencia: 0.10
+  psi_alerta: 0.25
+  ventana_min: 100             # observaciones mínimas para emitir un veredicto
+  ventana_max: 2000
+  bins_confianza: 5
+
+# Espacio de búsqueda de experimentos (ml/pipeline/experimentos.py)
+experimentos:
+  C: [2, 4, 8, 16, 32]
+  caracteres_ngram: [[2, 4], [3, 5], [3, 6]]
+  umbral_confianza: [0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75]
+  margen_minimo: [0.05, 0.10, 0.15, 0.20]
+  cobertura_minima: [0.25, 0.34, 0.50]
