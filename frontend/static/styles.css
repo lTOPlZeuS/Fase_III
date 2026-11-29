@@ -152,3 +152,7 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
 .gauge > b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .45; }
 .gauge-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
 #tab-monitoreo h3 { font-size: 13px; margin: 12px 0 0; color: var(--muted); font-weight: 600; }
+
+/* Monitoreo: separación entre el resumen de deriva y sus señales; enlace a /metrics con el color de la marca */
+.dl + .hallazgos { margin-top: 12px; }
+#enlace-metrics { color: var(--brand-2); font-size: 13.5px; margin-right: 10px; }
