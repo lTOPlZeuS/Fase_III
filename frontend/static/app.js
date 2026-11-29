@@ -58,6 +58,7 @@ document.querySelectorAll(".tab").forEach((b) =>
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "auditoria") cargarAuditoria();
+    if (b.dataset.tab === "monitoreo") cargarMonitoreo();
     if (b.dataset.tab === "sistema") cargarSistema();
     if (b.dataset.tab === "roi" && !$("#roi-kpis").innerHTML) aplicarEscenario("base");
   })
@@ -312,13 +313,15 @@ function graficaFlujo(f) {
 /* ------------------------------------------------------------ auditoría */
 async function cargarAuditoria() {
   try {
-    const [met, aud] = await Promise.all([api("/api/metricas"), api("/api/auditoria?limite=50")]);
+    const [met, aud, integ] = await Promise.all([api("/api/metricas"), api("/api/auditoria?limite=50"),
+      api("/api/auditoria/integridad")]);
     const pe = met.por_estado || {};
     $("#met-kpis").innerHTML =
       kpi(met.prevalidaciones, "prevalidaciones") +
       kpi(pe.LISTO_PARA_REVISION_FINAL || 0, "listas para firma", "ok") +
       kpi(pe.REQUIERE_GLOSADOR || 0, "requieren glosador", "warn") +
-      kpi(pe.CON_DISCREPANCIAS || 0, "con discrepancias", "err");
+      kpi(pe.CON_DISCREPANCIAS || 0, "con discrepancias", "err") +
+      kpi(integ.integra ? "Íntegra" : "ROTA", `cadena de hashes · ${integ.eventos} eventos`, integ.integra ? "ok" : "err");
     $("#tabla-usuarios tbody").innerHTML = met.usuarios.map((u) => `<tr><td>${esc(u.usuario)}</td><td>${u.decisiones}</td>
       <td>${pct(u.tasa_aceptacion, 1)}</td><td>${u.alerta_sesgo_automatizacion ? '<span class="chip warn">Acepta casi todo: auditar</span>' : '<span class="chip ok">Normal</span>'}</td></tr>`).join("")
       || `<tr><td colspan="4" class="hint">Aún no hay decisiones registradas.</td></tr>`;
@@ -330,6 +333,55 @@ async function cargarAuditoria() {
   } catch (e) { toast(e.message, true); }
 }
 $("#btn-auditoria").addEventListener("click", cargarAuditoria);
+
+/* ------------------------------------------------------------ monitoreo */
+const ESTADO_DERIVA = {
+  ok: ["ok", "Estable"], advertencia: ["warn", "Advertencia"], alerta: ["err", "Alerta de deriva"],
+  insuficiente: ["", "Datos insuficientes"],
+};
+
+// Medidor de PSI: barra de 0 a 0.5 con marcas en 0.10 (advertencia) y 0.25 (alerta)
+function medidorPsi(valor, adv = 0.1, alerta = 0.25) {
+  if (valor == null) return `<div class="hint">sin evaluar</div>`;
+  const clase = valor >= alerta ? "err" : valor >= adv ? "warn" : "ok";
+  const w = Math.min(valor / 0.5, 1) * 100;
+  return `<div class="gauge"><i class="${clase}" style="width:${w}%"></i><b style="left:${adv / 0.5 * 100}%"></b><b style="left:${alerta / 0.5 * 100}%"></b></div>
+    <div class="gauge-l"><span class="mono">PSI ${valor.toFixed(3)}</span><span>0.10 · 0.25</span></div>`;
+}
+
+async function cargarMonitoreo() {
+  try {
+    const d = await api("/api/monitoreo");
+    $("#enlace-metrics").href = API + "/metrics";
+    const t = d.trafico, c = t.clasificaciones, ia = d.integridad_auditoria;
+    $("#mon-kpis").innerHTML =
+      kpi(t.solicitudes, "solicitudes atendidas") +
+      kpi(t.latencia_ms.p95 == null ? "—" : `${t.latencia_ms.p95} ms`, "latencia p95") +
+      kpi(pct(t.tasa_5xx, 1), "errores 5xx", t.errores_5xx ? "err" : "ok") +
+      kpi(c.total, "partidas clasificadas") +
+      kpi(pct(c.tasa_escalamiento, 0), "escaladas al glosador", "warn") +
+      kpi(ia.integra ? "Íntegra" : "ROTA", `auditoría · ${ia.eventos} eventos`, ia.integra ? "ok" : "err");
+    const dv = d.deriva, [cls, txt] = ESTADO_DERIVA[dv.estado] || ["", dv.estado];
+    $("#mon-deriva-estado").innerHTML = `<span class="badge ${cls}">${esc(txt)}</span>`;
+    $("#mon-deriva").innerHTML = dv.estado === "insuficiente"
+      ? `<p class="hint">${esc(dv.senales.join(" · ") || "Sin datos")}</p><p class="hint">Observaciones en la ventana: <b>${dv.observaciones}</b></p>`
+      : `<p class="hint">Ventana: <b>${dv.observaciones}</b> clasificaciones recientes frente a la referencia del modelo.</p>
+         <h3>Confianza del modelo</h3>${medidorPsi(dv.psi_confianza)}
+         <h3>Cobertura de vocabulario</h3>${medidorPsi(dv.psi_cobertura)}
+         <dl class="dl"><dt>Escalamiento</dt><dd>${pct(dv.tasa_escalamiento_referencia, 0)} referencia → ${pct(dv.tasa_escalamiento_ventana, 0)} ventana</dd>
+         <dt>Cobertura media</dt><dd>${dv.cobertura_media_referencia} → ${dv.cobertura_media_ventana}</dd></dl>
+         ${dv.senales.length ? `<ul class="hallazgos">${dv.senales.map((s) => `<li class="advertencia">${esc(s)}</li>`).join("")}</ul>` : '<p class="hint">Sin señales de cambio.</p>'}`;
+    const dl = (obj) => Object.entries(obj).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    $("#mon-modelo").innerHTML = dl({
+      "Versión del modelo": d.modelo.version, "SHA-256 (16)": d.modelo.sha256, "Huella de entradas": (d.modelo.huella || "—").slice(0, 16),
+      "Umbral de confianza": pct(d.modelo.politica.umbral_confianza), "Margen mínimo": d.modelo.politica.margen_minimo,
+      "Cobertura mínima": d.modelo.politica.cobertura_minima, "Aplicación": `v${d.version_app} · ${d.entorno}`,
+      "Cadena de auditoría": ia.integra ? "íntegra" : `ROTA en el evento ${ia.primer_error ? ia.primer_error.seq : "?"}`,
+      "Último hash": ia.ultimo_hash.slice(0, 16) + "…", "Registros legado": ia.registros_legado,
+    });
+  } catch (e) { toast(e.message, true); }
+}
+$("#btn-monitoreo").addEventListener("click", cargarMonitoreo);
 
 /* ------------------------------------------------------------ sistema */
 async function cargarSistema() {

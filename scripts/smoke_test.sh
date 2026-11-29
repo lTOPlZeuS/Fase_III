@@ -61,5 +61,14 @@ curl -fsS "$WEB/config.js" | grep -q "apiBaseUrl" && ok "GET /config.js → $(cu
 CORS=$(curl -s -D - -o /dev/null -H "Origin: $ORIGEN" "$API/api/health" | tr -d '\r' | grep -i '^access-control-allow-origin' | cut -d' ' -f2)
 [ "$CORS" = "$ORIGEN" ] && ok "CORS: la API acepta solicitudes del frontend ($ORIGEN)" || falla "CORS ($CORS)"
 
+# 9. Operación (Fase III): métricas Prometheus, monitoreo y cadena de auditoría
+curl -fsS "$API/metrics" | grep -q '^pedimento_http_requests_total' \
+  && ok "GET /metrics → formato Prometheus con contadores de solicitudes" || falla "GET /metrics"
+MON=$(curl -fsS "$API/api/monitoreo") && [ "$(echo "$MON" | json 'd["integridad_auditoria"]["integra"]')" = "True" ] \
+  && ok "GET /api/monitoreo → modelo $(echo "$MON" | json 'd["modelo"]["version"]'), deriva: $(echo "$MON" | json 'd["deriva"]["estado"]')" \
+  || falla "GET /api/monitoreo"
+INT=$(curl -fsS "$API/api/auditoria/integridad") && [ "$(echo "$INT" | json 'd["integra"]')" = "True" ] \
+  && ok "GET /api/auditoria/integridad → cadena íntegra ($(echo "$INT" | json 'd["eventos"]') eventos)" || falla "GET /api/auditoria/integridad"
+
 echo "Resultado: $((TOTAL-FALLAS))/$TOTAL verificaciones aprobadas"
 [ "$FALLAS" -eq 0 ]

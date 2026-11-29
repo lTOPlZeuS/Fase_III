@@ -144,3 +144,11 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 
   transition: all .2s; pointer-events: none; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.err { background: var(--err); }
+
+/* Medidor de PSI (monitoreo de deriva) */
+.gauge { position: relative; height: 10px; background: #e9edf1; border-radius: 9px; overflow: hidden; margin-top: 4px; }
+.gauge > i { display: block; height: 100%; border-radius: 9px; }
+.gauge > i.ok { background: var(--ok); } .gauge > i.warn { background: #d99a1c; } .gauge > i.err { background: var(--err); }
+.gauge > b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .45; }
+.gauge-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
+#tab-monitoreo h3 { font-size: 13px; margin: 12px 0 0; color: var(--muted); font-weight: 600; }

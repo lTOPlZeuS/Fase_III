@@ -26,6 +26,7 @@
     <button class="tab" data-tab="clasificar" role="tab">Clasificador</button>
     <button class="tab" data-tab="roi" role="tab">ROI</button>
     <button class="tab" data-tab="auditoria" role="tab">Auditoría</button>
+    <button class="tab" data-tab="monitoreo" role="tab">Monitoreo</button>
     <button class="tab" data-tab="sistema" role="tab">Sistema</button>
   </nav>
 
@@ -124,6 +125,22 @@
         <div class="table-wrap"><table id="tabla-auditoria">
           <thead><tr><th>Fecha (UTC)</th><th>Factura</th><th>Estado</th><th>Decisiones</th><th>ID</th></tr></thead>
           <tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ======================= MONITOREO ======================= -->
+    <section id="tab-monitoreo" class="panel">
+      <div class="card">
+        <div class="card-head"><h2>Operación del servicio</h2>
+          <span><a href="#" id="enlace-metrics" target="_blank" rel="noopener">/metrics (Prometheus)</a>
+          <button id="btn-monitoreo">Actualizar</button></span></div>
+        <div class="kpis" id="mon-kpis"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h2>Deriva de datos</h2><span id="mon-deriva-estado"></span></div>
+          <div id="mon-deriva"></div></div>
+        <div class="card"><div class="card-head"><h2>Modelo e integridad de la auditoría</h2></div>
+          <dl id="mon-modelo" class="dl"></dl></div>
       </div>
     </section>
 
