@@ -3,6 +3,8 @@
 SHELL := /bin/bash
 PY ?= python3
 BACKEND := backend
+# ruff como módulo de Python si está instalado con pip (CI); si no, el ejecutable `ruff` del PATH.
+RUFF ?= $(shell $(PY) -m ruff --version >/dev/null 2>&1 && echo "$(PY) -m ruff" || echo ruff)
 export GIT_SHA ?= $(shell git rev-parse HEAD 2>/dev/null)
 
 .PHONY: help instalar lint test datos modelo reproducibilidad estado experimentos smoke ci ci-local simulacion clean
@@ -14,7 +16,7 @@ instalar:  ## Instala dependencias de ejecución y desarrollo
 	$(PY) -m pip install -r $(BACKEND)/requirements-dev.txt
 
 lint:  ## Análisis estático (ruff) de backend y scripts
-	$(PY) -m ruff check --config $(BACKEND)/pyproject.toml $(BACKEND) scripts
+	$(RUFF) check --config $(BACKEND)/pyproject.toml $(BACKEND) scripts
 
 test:  ## Suite de pruebas completa
 	cd $(BACKEND) && $(PY) -m pytest -q

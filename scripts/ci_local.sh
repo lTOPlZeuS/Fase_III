@@ -26,6 +26,7 @@ paso() {  # paso NN "descripción" comando...
   local t0=$SECONDS
   echo "▶ $n $desc"
   if "$@" > "$log" 2>&1; then estado="PASA"; else estado="FALLA"; FALLAS=$((FALLAS+1)); tail -15 "$log"; fi
+  sed -i 's/\x1b\[[0-9;]*m//g' "$log"          # registros legibles: sin códigos de color
   printf '%-4s %-62s %-7s %s\n' "$n" "$desc" "$estado" "$((SECONDS-t0))" >> "$RESUMEN"
   echo "  $estado ($((SECONDS-t0)) s)"
 }
