@@ -1,0 +1,81 @@
+{
+  "esquema": 1,
+  "staging": "2026.11.29-0ddc2d46",
+  "produccion": "2026.11.29-0ddc2d46",
+  "versiones": {
+    "2026.11.29-0ddc2d46": {
+      "estado": "produccion",
+      "registrado_en": "2026-11-29T23:05:52+00:00",
+      "huella": "0ddc2d46865acf073774adf0f036338e152a414b9cad4316d24e16b4e0c43a05",
+      "pesos_sha256": "e97900fef74849b9a414181542ef18e2a76f2dab5b64a57f9b32aa140d4a0c05",
+      "artefacto_sha256": "6199de72d473cd8fdfb6d1f171764835aa6d48af5d0343df79977dce80137092",
+      "git_commit": "94eb69f1e6e94ca9b7b73efc31b0fffd51e45ffc",
+      "datos_sha256": {
+        "entrenamiento": "220d7f2bee64871c7e67ebddc45a1e3cdd993ebda8464bcb85a7eb0e5c007e36",
+        "validacion": "65f3f709b3a33e1e54313b3fbf5a5d42f7e43ffcb8b39d0e3c8e1b921249b43b",
+        "prueba": "d35178788c95a1a81ca65cd106a8e624e853a043a277faec210b6e5f253e8889",
+        "fuera_catalogo_validacion": "d5961283eb9bca6901fe024420637ef29a32961ab1f71c77bacff0223ea9d078",
+        "fuera_catalogo_prueba": "24cb0e76aed87a9b221b05342d3476f13f277af0c584f1b2b580c79ce0d61fc2"
+      },
+      "params_sha256": "88a0f2550546e12106b670dac1ce6731da28742685b590f51faedf2c84529673",
+      "entorno": {
+        "python": "3.13.18",
+        "scikit_learn": "1.9.1",
+        "numpy": "2.5.3",
+        "plataforma": "linux"
+      },
+      "metricas": {
+        "validacion": {
+          "ejemplos": 60,
+          "exactitud_top1": 0.9667,
+          "exactitud_top3": 1.0,
+          "tasa_escalamiento": 0.4333,
+          "precision_no_escaladas": 1.0,
+          "errores_silenciosos": 0,
+          "automatizacion_no_sensibles": 0.7083,
+          "escalamiento_sensibles": 1.0
+        },
+        "casos_reales": {
+          "ejemplos": 80,
+          "exactitud_top1": 0.975,
+          "exactitud_top3": 1.0,
+          "tasa_escalamiento": 0.35,
+          "precision_no_escaladas": 1.0,
+          "errores_silenciosos": 0,
+          "automatizacion_no_sensibles": 0.8125,
+          "escalamiento_sensibles": 1.0
+        },
+        "fuera_de_catalogo": 1.0,
+        "fuera_de_catalogo_validacion": 1.0,
+        "prueba_sintetica": 1.0,
+        "latencia_p95_ms": 3.44,
+        "tamano_modelo_mb": 2.38,
+        "politica_escalamiento": {
+          "umbral_confianza": 0.6,
+          "margen_minimo": 0.15,
+          "cobertura_minima": 0.34
+        }
+      },
+      "compuerta": {
+        "aprobada": true,
+        "criterios": 10,
+        "contra_produccion": null
+      },
+      "historial": [
+        {
+          "fecha": "2026-11-29T23:05:52+00:00",
+          "evento": "registrado como candidato"
+        },
+        {
+          "fecha": "2026-11-29T23:06:05+00:00",
+          "evento": "promovido a staging"
+        },
+        {
+          "fecha": "2026-11-29T23:06:06+00:00",
+          "evento": "promovido a produccion"
+        }
+      ],
+      "reemplaza": null
+    }
+  }
+}
