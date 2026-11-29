@@ -110,11 +110,11 @@ def test_cambiar_umbrales_de_compuerta_no_cambia_la_huella(params, tmp_path):
     assert a["huella"] == b["huella"]
 
 
-def test_artefacto_lleva_linaje_politica_y_referencia(modelo_evaluado):
+def test_artefacto_lleva_linaje_politica_y_referencia(modelo_evaluado, params):
     ruta, _ = modelo_evaluado
     art = joblib.load(ruta)
-    assert {"huella", "pesos_sha256", "git_commit", "datos_sha256", "params_sha256", "entorno"} <= set(art["linaje"])
-    assert art["escalamiento"]["umbral_confianza"] == 0.60
+    assert {"huella", "pesos_sha256", "git_commit", "git_arbol_limpio", "datos_sha256", "params_sha256", "entorno"} <= set(art["linaje"])
+    assert art["escalamiento"]["umbral_confianza"] == params["escalamiento"]["umbral_confianza"]
     assert art["referencia_deriva"]["n"] == 140          # 60 validación + 80 prueba
     assert art["metricas"]["casos_reales"]["exactitud_top1"] >= 0.90
 
@@ -263,3 +263,23 @@ def test_verificar_detecta_un_modelo_distinto(modelo_evaluado, params, reg, tmp_
     m2 = evaluacion.evaluar(Path(info["ruta"]), otra)
     res = registro.verificar(v, Path(info["ruta"]), m2, reg)
     assert not res["reproducible"] and not res["pesos_identicos"]
+
+
+def test_arbol_limpio_se_declara_limpio_en_ci_y_sucio_si_no_se_puede_saber(monkeypatch):
+    from ml.pipeline import config
+    monkeypatch.setenv("GIT_SHA", "abc1234")
+    assert config.arbol_limpio() is True            # CI: el checkout es limpio por construcción
+    monkeypatch.delenv("GIT_SHA")
+    monkeypatch.setattr(config.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(OSError("sin git")))
+    assert config.arbol_limpio() is False           # sin poder verificar, no se afirma un linaje limpio
+
+
+def test_arbol_con_cambios_sin_commit_se_declara_sucio(monkeypatch):
+    from types import SimpleNamespace
+
+    from ml.pipeline import config
+    monkeypatch.delenv("GIT_SHA", raising=False)
+    monkeypatch.setattr(config.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=" M ml/params.yaml\n"))
+    assert config.arbol_limpio() is False
+    monkeypatch.setattr(config.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=""))
+    assert config.arbol_limpio() is True

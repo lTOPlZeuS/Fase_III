@@ -19,7 +19,7 @@ from sklearn.model_selection import train_test_split
 
 from app.clasificador import construir_pipeline
 
-from .config import ARCHIVOS_DATOS, ARTEFACTOS, cargar_params, commit_git, entorno, huellas_datos, sha256_json
+from .config import ARCHIVOS_DATOS, ARTEFACTOS, arbol_limpio, cargar_params, commit_git, entorno, huellas_datos, sha256_json
 
 
 def leer_etiquetado(ruta: Path) -> list[tuple[str, str]]:
@@ -90,6 +90,7 @@ def entrenar(params: dict | None = None, salida: Path | None = None) -> dict:
         "huella": huella,
         "pesos_sha256": huella_pesos(pipeline),
         "git_commit": commit_git(),
+        "git_arbol_limpio": arbol_limpio(),
         "datos_sha256": huellas,
         "params_sha256": sha256_json({k: params[k] for k in ("semilla", "datos", "modelo", "escalamiento")}),
         "entorno": entorno(),

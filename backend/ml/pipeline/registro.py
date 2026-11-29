@@ -78,6 +78,7 @@ def registrar(ruta_modelo: Path, metricas: dict, compuerta: dict, ruta_registro:
         "pesos_sha256": linaje["pesos_sha256"],
         "artefacto_sha256": sha256_archivo(ruta_modelo),
         "git_commit": linaje["git_commit"],
+        "git_arbol_limpio": linaje.get("git_arbol_limpio"),
         "datos_sha256": linaje["datos_sha256"],
         "params_sha256": linaje["params_sha256"],
         "entorno": linaje["entorno"],
@@ -162,5 +163,5 @@ def resumen(ruta_registro: Path | None = None) -> str:
     for v, e in reg["versiones"].items():
         m = e["metricas"]["casos_reales"]
         lineas.append(f"  {v:<22} {e['estado']:<11} top-1 {m['exactitud_top1']:.1%} · silenciosos {m['errores_silenciosos']} "
-                      f"· commit {e['git_commit'][:7]}")
+                      f"· commit {e['git_commit'][:7]}{'' if e.get('git_arbol_limpio', True) else ' (ÁRBOL SUCIO)'}")
     return "\n".join(lineas)

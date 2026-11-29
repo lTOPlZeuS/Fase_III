@@ -61,6 +61,22 @@ def commit_git() -> str:
         return "desconocido"
 
 
+def arbol_limpio() -> bool:
+    """True si el código y los datos que entrenan el modelo coinciden con el commit registrado.
+
+    En CI/build (GIT_SHA definido) el checkout es limpio por construcción. En local se consulta
+    `git status`; si no se puede saber, se declara sucio (preferimos un falso aviso a un linaje falso).
+    Los reportes y artefactos generados están en .gitignore y no cuentan como cambios."""
+    if os.getenv("GIT_SHA"):
+        return True
+    try:
+        r = subprocess.run(["git", "status", "--porcelain", "--", "."], capture_output=True, text=True, timeout=10,
+                           cwd=BASE, check=False)
+        return r.returncode == 0 and not r.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def entorno() -> dict:
     import numpy
     import sklearn
