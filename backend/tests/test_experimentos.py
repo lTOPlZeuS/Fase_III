@@ -20,11 +20,16 @@ def resumen(tmp_path_factory):
     return experimentos.ejecutar(params, carpeta), carpeta
 
 
-def test_tamano_de_la_rejilla(resumen):
+def test_la_configuracion_vigente_siempre_esta_en_la_rejilla(resumen):
+    """Aunque params.yaml tenga una política fuera de la rejilla pedida, se agrega como línea base."""
     r, carpeta = resumen
-    assert r["modelos_entrenados"] == 2 and r["politicas_por_modelo"] == 6 and r["configuraciones_evaluadas"] == 12
+    lb = r["linea_base"]
+    assert r["politicas_por_modelo"] in (6, 7) and r["modelos_entrenados"] in (2, 3)
     with open(carpeta / "experimentos.csv", encoding="utf-8") as f:
-        assert len(list(csv.DictReader(f))) == 12
+        filas = list(csv.DictReader(f))
+    assert len(filas) == r["configuraciones_evaluadas"] == r["modelos_entrenados"] * r["politicas_por_modelo"]
+    assert any(float(x["umbral"]) == lb["umbral"] and float(x["margen"]) == lb["margen"] and float(x["cobertura"]) == lb["cobertura"]
+               and float(x["C"]) == lb["C"] for x in filas)
     assert json.loads((carpeta / "experimentos_resumen.json").read_text(encoding="utf-8"))["decision"]
 
 
@@ -42,8 +47,8 @@ def test_la_decision_no_viola_criterios_en_prueba(resumen):
 
 def test_la_ablacion_incluye_las_cuatro_variantes_y_la_base_no_tiene_intervalo(resumen):
     r, _ = resumen
-    assert set(r["ablacion"]) == {"A_base_fase_II", "B_solo_politica", "C_solo_arquitectura", "D_elegida"}
-    assert r["ablacion"]["A_base_fase_II"]["bootstrap_test_vs_base"] is None
+    assert set(r["ablacion"]) == {"A_vigente", "B_solo_politica", "C_solo_arquitectura", "D_elegida"}
+    assert r["ablacion"]["A_vigente"]["bootstrap_test_vs_base"] is None
     b = r["ablacion"]["D_elegida"]["bootstrap_test_vs_base"]
     assert b["ic95"][0] <= b["diferencia"] <= b["ic95"][1]
     assert b["casos_ganados"] + b["casos_perdidos"] <= b["n_no_sensibles"]

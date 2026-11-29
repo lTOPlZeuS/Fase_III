@@ -1,0 +1,245 @@
+{
+  "protocolo": "selección con validación; prueba consultada solo para comparar línea base, ablación y adoptada",
+  "configuraciones_evaluadas": 1440,
+  "modelos_entrenados": 15,
+  "politicas_por_modelo": 96,
+  "factibles_en_validacion": 912,
+  "factibles_con_silenciosos_en_prueba": 0,
+  "elegida_en_validacion": {
+    "C": 16,
+    "caracteres_ngram": "3-6",
+    "umbral": 0.6,
+    "margen": 0.2,
+    "cobertura": 0.25,
+    "val_top1": 0.9666666666666667,
+    "val_automatizacion": 0.8541666666666666,
+    "val_silenciosos": 0,
+    "val_escalamiento": 0.31666666666666665,
+    "val_ood_escalado": 1.0,
+    "test_top1": 0.975,
+    "test_automatizacion": 0.890625,
+    "test_silenciosos": 0,
+    "test_escalamiento": 0.2875,
+    "test_ood_escalado": 1.0
+  },
+  "ablacion": {
+    "A_base_fase_II": {
+      "C": 8.0,
+      "caracteres_ngram": "3-5",
+      "umbral": 0.6,
+      "margen": 0.15,
+      "cobertura": 0.34,
+      "val_automatizacion": 0.7083,
+      "val_silenciosos": 0,
+      "val_ood_escalado": 1.0,
+      "test_top1": 0.975,
+      "test_automatizacion": 0.8125,
+      "test_silenciosos": 0,
+      "test_ood_escalado": 1.0,
+      "bootstrap_test_vs_base": null
+    },
+    "B_solo_politica": {
+      "C": 8.0,
+      "caracteres_ngram": "3-5",
+      "umbral": 0.55,
+      "margen": 0.2,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8125,
+      "val_silenciosos": 0,
+      "val_ood_escalado": 1.0,
+      "test_top1": 0.975,
+      "test_automatizacion": 0.8906,
+      "test_silenciosos": 0,
+      "test_ood_escalado": 1.0,
+      "bootstrap_test_vs_base": {
+        "n_no_sensibles": 64,
+        "casos_ganados": 5,
+        "casos_perdidos": 0,
+        "diferencia": 0.0781,
+        "ic95": [
+          0.0156,
+          0.1406
+        ]
+      }
+    },
+    "C_solo_arquitectura": {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.15,
+      "cobertura": 0.34,
+      "val_automatizacion": 0.7708,
+      "val_silenciosos": 0,
+      "val_ood_escalado": 1.0,
+      "test_top1": 0.975,
+      "test_automatizacion": 0.8438,
+      "test_silenciosos": 0,
+      "test_ood_escalado": 1.0,
+      "bootstrap_test_vs_base": {
+        "n_no_sensibles": 64,
+        "casos_ganados": 2,
+        "casos_perdidos": 0,
+        "diferencia": 0.0312,
+        "ic95": [
+          0.0,
+          0.0781
+        ]
+      }
+    },
+    "D_elegida": {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.2,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8542,
+      "val_silenciosos": 0,
+      "val_ood_escalado": 1.0,
+      "test_top1": 0.975,
+      "test_automatizacion": 0.8906,
+      "test_silenciosos": 0,
+      "test_ood_escalado": 1.0,
+      "bootstrap_test_vs_base": {
+        "n_no_sensibles": 64,
+        "casos_ganados": 5,
+        "casos_perdidos": 0,
+        "diferencia": 0.0781,
+        "ic95": [
+          0.0156,
+          0.1406
+        ]
+      }
+    }
+  },
+  "aporte_arquitectura_en_validacion": {
+    "n_no_sensibles": 48,
+    "casos_ganados": 2,
+    "casos_perdidos": 0,
+    "diferencia": 0.0417,
+    "ic95": [
+      0.0,
+      0.1042
+    ]
+  },
+  "decision": {
+    "adoptada": "B_solo_politica",
+    "motivo": "el cambio de arquitectura no aporta de forma demostrable en validación (IC 95 % incluye el cero); se conserva la arquitectura vigente y solo se recalibra la política de escalamiento",
+    "parametros": {
+      "modelo": {
+        "C": 8.0,
+        "caracteres_ngram": [
+          3,
+          5
+        ]
+      },
+      "escalamiento": {
+        "umbral_confianza": 0.55,
+        "margen_minimo": 0.2,
+        "cobertura_minima": 0.25
+      }
+    },
+    "viola_criterios_en_prueba": false
+  },
+  "mejores_factibles_validacion": [
+    {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.2,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8541666666666666,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.15,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8541666666666666,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.1,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8541666666666666,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 16,
+      "caracteres_ngram": "3-6",
+      "umbral": 0.6,
+      "margen": 0.05,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8541666666666666,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 32,
+      "caracteres_ngram": "2-4",
+      "umbral": 0.65,
+      "margen": 0.2,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 32,
+      "caracteres_ngram": "2-4",
+      "umbral": 0.65,
+      "margen": 0.15,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 32,
+      "caracteres_ngram": "2-4",
+      "umbral": 0.65,
+      "margen": 0.1,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 32,
+      "caracteres_ngram": "2-4",
+      "umbral": 0.65,
+      "margen": 0.05,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 16,
+      "caracteres_ngram": "3-5",
+      "umbral": 0.6,
+      "margen": 0.2,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    },
+    {
+      "C": 16,
+      "caracteres_ngram": "3-5",
+      "umbral": 0.6,
+      "margen": 0.15,
+      "cobertura": 0.25,
+      "val_automatizacion": 0.8333333333333334,
+      "test_automatizacion": 0.890625,
+      "test_silenciosos": 0
+    }
+  ]
+}

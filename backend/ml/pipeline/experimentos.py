@@ -2,9 +2,10 @@
 
 Protocolo (para no sobreajustar a los casos que se usan como juicio final):
   1. Se entrenan todas las combinaciones del espacio definido en params.yaml (experimentos:).
-  2. De cada modelo se calcula UNA VEZ el perfil por ejemplo (fracción sugerida, confianza, margen,
-     cobertura, sensibilidad). La política de escalamiento (umbral, margen, cobertura) se simula sobre
-     esos perfiles; la simulación se verifica contra la lógica real de `ClasificadorLocal.clasificar`.
+  2. La configuración vigente (params.yaml) se incluye siempre en la rejilla como línea base. De cada
+     modelo se calcula UNA VEZ el perfil por ejemplo (fracción sugerida, confianza, margen, cobertura,
+     sensibilidad). La política de escalamiento (umbral, margen, cobertura) se simula sobre esos perfiles;
+     la simulación se verifica contra la lógica real de `ClasificadorLocal.clasificar`.
   3. La SELECCIÓN usa solo el conjunto de VALIDACIÓN (60 casos + 20 fuera de catálogo):
        restricción  → 0 errores silenciosos y todo lo fuera de catálogo escalado
        objetivo     → maximizar la automatización (partidas no sensibles que NO se escalan)
@@ -32,7 +33,7 @@ import numpy as np
 from app import catalogo
 from app.clasificador import ClasificadorLocal, construir_pipeline
 
-from .config import ARCHIVOS_DATOS, REPORTES, cargar_params, escribir_json
+from .config import ARCHIVOS_DATOS, REPORTES, cargar_params, commit_git, escribir_json
 from .entrenamiento import dividir, leer_etiquetado, leer_textos
 
 
@@ -106,12 +107,14 @@ def ejecutar(params: dict | None = None, salida: Path | None = None) -> dict:
 
     pol_base = (esc["umbral_confianza"], esc["margen_minimo"], esc["cobertura_minima"])
     arq_base = (m["C"], tuple(m["caracteres_ngram"]))
-    politicas = list(itertools.product(ex["umbral_confianza"], ex["margen_minimo"], ex["cobertura_minima"]))
+    # La configuración vigente (params.yaml) siempre forma parte de la rejilla: es la línea base de la comparación.
+    politicas = sorted(set(itertools.product(ex["umbral_confianza"], ex["margen_minimo"], ex["cobertura_minima"])) | {pol_base})
+    arquitecturas = sorted({(c, tuple(ng)) for c, ng in itertools.product(ex["C"], ex["caracteres_ngram"])} | {arq_base})
     filas: list[dict] = []
     perfiles: dict[tuple, dict] = {}
 
     with tempfile.TemporaryDirectory() as tmp:
-        for c, ng in itertools.product(ex["C"], ex["caracteres_ngram"]):
+        for c, ng in arquitecturas:
             pipe = construir_pipeline(params["semilla"], c=c, palabras_ngram=tuple(m["palabras_ngram"]),
                                       caracteres_ngram=tuple(ng), caracteres_min_df=m["caracteres_min_df"],
                                       max_iter=m["max_iter"])
@@ -153,7 +156,7 @@ def ejecutar(params: dict | None = None, salida: Path | None = None) -> dict:
     def fila_de(arq, pol):
         return next(f for f in filas if _arq(f) == arq and (f["umbral"], f["margen"], f["cobertura"]) == pol)
 
-    casos = {"A_base_fase_II": (arq_base, pol_base), "B_solo_politica": (arq_base, pol_solo),
+    casos = {"A_vigente": (arq_base, pol_base), "B_solo_politica": (arq_base, pol_solo),
              "C_solo_arquitectura": (arq_el, pol_base), "D_elegida": (arq_el, pol_el)}
     ablacion = {}
     for nombre, (arq, pol) in casos.items():
@@ -175,6 +178,8 @@ def ejecutar(params: dict | None = None, salida: Path | None = None) -> dict:
     umbral_ood = params["compuerta"]["fuera_catalogo_escalado_min"]
     resumen = {
         "protocolo": "selección con validación; prueba consultada solo para comparar línea base, ablación y adoptada",
+        "linea_base": {"C": arq_base[0], "caracteres_ngram": list(arq_base[1]), "umbral": pol_base[0], "margen": pol_base[1],
+                       "cobertura": pol_base[2], "origen": "params.yaml vigente al ejecutar", "git_commit": commit_git()},
         "configuraciones_evaluadas": len(filas), "modelos_entrenados": len(perfiles), "politicas_por_modelo": len(politicas),
         "factibles_en_validacion": len(factibles),
         "factibles_con_silenciosos_en_prueba": int(sum(1 for f in factibles if f["test_silenciosos"] > 0)),

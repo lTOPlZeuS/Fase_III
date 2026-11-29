@@ -4,9 +4,11 @@ import random
 import re
 from pathlib import Path
 
+import joblib
 import pytest
 
 from app.monitoreo import Metricas, VentanaDeriva, construir_referencia, psi, ruta_normalizada
+from ml.pipeline.config import ARTEFACTOS
 
 DATOS = Path(__file__).resolve().parent.parent / "ml" / "data"
 UMBRALES = {"psi_advertencia": 0.10, "psi_alerta": 0.25, "ventana_min": 100, "ventana_max": 2000, "bins_confianza": 5}
@@ -154,7 +156,9 @@ def test_endpoint_monitoreo_estructura(client, texto_factura_1, pedimento_ok):
     d = client.get("/api/monitoreo").json()
     assert {"modelo", "trafico", "deriva", "integridad_auditoria", "version_app"} <= set(d)
     assert d["modelo"]["version"] and len(d["modelo"]["sha256"]) == 16
-    assert d["modelo"]["politica"]["umbral_confianza"] == 0.60
+    # la política reportada es la que viaja en el artefacto en servicio (no un literal duplicado en la prueba)
+    esperada = joblib.load(ARTEFACTOS / "modelo.joblib")["escalamiento"]
+    assert d["modelo"]["politica"]["umbral_confianza"] == esperada["umbral_confianza"]
     assert d["trafico"]["clasificaciones"]["total"] >= 3
     assert d["deriva"]["estado"] in {"insuficiente", "ok", "advertencia", "alerta"}
     assert d["integridad_auditoria"]["integra"] is True

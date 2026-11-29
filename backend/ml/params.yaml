@@ -22,9 +22,12 @@ modelo:
 # Política de escalamiento al glosador: viaja dentro del artefacto, de modo que el servicio
 # usa exactamente lo que la compuerta de calidad evaluó.
 escalamiento:
-  umbral_confianza: 0.60
-  margen_minimo: 0.15
-  cobertura_minima: 0.34
+  # Recalibrada con `python -m ml.pipeline experimentos` (selección en validación, comparación en
+  # prueba): automatización 81.2 % → 89.1 % en prueba, 0 errores silenciosos. Valores anteriores
+  # (Fase II): umbral 0.60 · margen 0.15 · cobertura 0.34.
+  umbral_confianza: 0.55
+  margen_minimo: 0.20
+  cobertura_minima: 0.25
 
 # Compuerta de calidad: si algún criterio falla, el pipeline termina con error y el modelo
 # no se registra, no se empaqueta en una imagen y no puede promoverse.
