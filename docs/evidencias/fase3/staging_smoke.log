@@ -1,0 +1,18 @@
+Prueba de humo · API=http://localhost:8000 · WEB=http://localhost:8080
+  [32mPASA[0m  GET /api/health → status ok, modelo y base de datos disponibles
+  [32mPASA[0m  GET /api/modelo → 20 fracciones, top-1 casos reales 0.975
+  [32mPASA[0m  POST /api/clasificar → 8471.30.01 (confianza 0.9781)
+  [32mPASA[0m  POST /api/prevalidar [Electrónica · pedimento correcto] → LISTO_PARA_REVISION_FINAL
+  [32mPASA[0m  POST /api/prevalidar [Electrónica · pedimento con errores] → CON_DISCREPANCIAS
+  [32mPASA[0m  POST /api/prevalidar [Textil y calzado · sector sensible] → REQUIERE_GLOSADOR
+  [32mPASA[0m  POST /api/decisiones → registrada
+  [32mPASA[0m  GET /api/auditoria/{id} → trazabilidad con decisión humana
+  [32mPASA[0m  GET /api/roi/escenarios → ROI base 122.96 % (igual al Excel)
+  [32mPASA[0m  Entrada inválida → 422
+  [32mPASA[0m  GET http://localhost:8080/ → interfaz web servida
+  [32mPASA[0m  GET /config.js → window.APP_CONFIG = {"apiBaseUrl": "http://localhost:8000"};
+  [32mPASA[0m  CORS: la API acepta solicitudes del frontend (http://localhost:8080)
+  [32mPASA[0m  GET /metrics → formato Prometheus con contadores de solicitudes
+  [32mPASA[0m  GET /api/monitoreo → modelo 2026.11.29-72689e8e, deriva: insuficiente
+  [32mPASA[0m  GET /api/auditoria/integridad → cadena íntegra (4 eventos)
+Resultado: 16/16 verificaciones aprobadas
