@@ -9,6 +9,7 @@
   revertir                   regresa producción a la versión anterior
   verificar [VERSION]        comprueba que el modelo reconstruido coincide con el registrado
   estado                     muestra el registro
+  experimentos               barrido de hiperparámetros y política (selección en validación, comparación en prueba)
   exportar-retroalimentacion --db RUTA --salida CSV
   todo [--sin-registro] [--contra-produccion]
 """
@@ -19,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import compuerta, datos, entrenamiento, evaluacion, flujo, registro, retroalimentacion
+from . import compuerta, datos, entrenamiento, evaluacion, experimentos, flujo, registro, retroalimentacion
 from .config import ARTEFACTOS, REPORTES, cargar_params
 
 
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verificar")
     v.add_argument("version", nargs="?")
     sub.add_parser("estado")
+    sub.add_parser("experimentos")
     r = sub.add_parser("exportar-retroalimentacion")
     r.add_argument("--db", required=True)
     r.add_argument("--salida", required=True)
@@ -86,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {'PASA ' if chk['ok'] else 'FALLA'} {chk['verificacion']}")
             print(f"Pesos idénticos bit a bit: {res['pesos_identicos']} · Reproducible: {res['reproducible']}")
             return 0 if res["reproducible"] else 1
+        if a.cmd == "experimentos":
+            experimentos.imprimir(experimentos.ejecutar(cargar_params()))
+            return 0
         if a.cmd == "estado":
             print(registro.resumen())
             return 0
