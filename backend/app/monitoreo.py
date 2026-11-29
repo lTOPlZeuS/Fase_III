@@ -280,6 +280,10 @@ class Metricas:
         L.append(f'pedimento_info{{version="{esc(version_app)}",modelo="{esc(modelo.get("version", ""))}",'
                  f'sha256="{esc(modelo.get("sha256", ""))}"}} 1')
 
+        definir("pedimento_politica_sobrescrita", "gauge",
+                "1 si la política de escalamiento en servicio difiere de la que la compuerta de calidad aprobó")
+        L.append(f"pedimento_politica_sobrescrita {1 if modelo.get('politica_sobrescrita') else 0}")
+
         definir("pedimento_deriva_estado", "gauge", "Estado de deriva: -1 insuficiente, 0 ok, 1 advertencia, 2 alerta")
         L.append(f"pedimento_deriva_estado {ESTADOS_DERIVA[deriva['estado']]}")
         definir("pedimento_deriva_psi", "gauge", "PSI de la ventana en operación contra la referencia del modelo")
@@ -293,7 +297,10 @@ class Metricas:
             definir("pedimento_auditoria_integra", "gauge", "1 si la cadena de hashes de la auditoría es íntegra, 0 si no")
             L.append(f"pedimento_auditoria_integra {1 if integridad['integra'] else 0}")
             definir("pedimento_auditoria_eventos", "gauge", "Eventos encadenados en la bitácora de auditoría")
-            L.append(f"pedimento_auditoria_eventos {integridad['eventos']}")
+            L.append(f"pedimento_auditoria_eventos {integridad.get('eventos_actuales', integridad['eventos'])}")
+            definir("pedimento_auditoria_verificacion_edad_segundos", "gauge",
+                    "Antigüedad de la última verificación completa de la cadena (se reutiliza unos segundos)")
+            L.append(f"pedimento_auditoria_verificacion_edad_segundos {integridad.get('verificado_hace_s', 0)}")
 
         definir("pedimento_uptime_seconds", "gauge", "Segundos desde el inicio del proceso")
         L.append(f"pedimento_uptime_seconds {time.time() - self._inicio:.1f}")

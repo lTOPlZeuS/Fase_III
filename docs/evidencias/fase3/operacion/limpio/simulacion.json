@@ -3,9 +3,10 @@
   "ruido_superficial": false,
   "parametros": {
     "api": "http://localhost:8000",
-    "salida": "docs/evidencias/fase3/operacion/limpio",
+    "salida": "/home/claude/work/Fase_III/docs/evidencias/fase3/operacion/limpio",
     "semilla": 7,
     "prevalidaciones": 100,
+    "permitir_trafico_previo": false,
     "sin_ruido": true,
     "partidas": 4,
     "tasa_error": 0.1,
@@ -199,8 +200,8 @@
   },
   "cliente": {
     "solicitudes": 715,
-    "latencia_p50_ms": 3.1,
-    "latencia_p95_ms": 15.1
+    "latencia_p50_ms": 3.0,
+    "latencia_p95_ms": 15.0
   },
   "metricas_uso": {
     "prevalidaciones": 100,
@@ -245,7 +246,7 @@
   "integridad_auditoria": {
     "integra": true,
     "eventos": 500,
-    "ultimo_hash": "eeed51463dc1700f7aa37afe424a0f3b3be42aa5b3675997c13c9ef233d570ce",
+    "ultimo_hash": "a808a966a43b7cd09ec7efa0a7694fb218341c831a2a5195abc34ddadeb603b5",
     "primer_error": null,
     "registros_sin_cadena": 0,
     "registros_legado": 0
@@ -257,22 +258,24 @@
       "version": "2026.11.29-72689e8e",
       "sha256": "25322ba3f56db855",
       "huella": "72689e8ea0da86c6f265c1baac4aaa6217dea2bef7bda8e41f2992afffd4c8e1",
+      "politica_sobrescrita": false,
       "politica": {
         "umbral_confianza": 0.55,
         "margen_minimo": 0.2,
         "cobertura_minima": 0.25
-      }
+      },
+      "politica_diferencias": {}
     },
     "trafico": {
-      "tiempo_activo_s": 5.4,
-      "solicitudes": 717,
+      "tiempo_activo_s": 3.7,
+      "solicitudes": 718,
       "errores_4xx": 0,
       "errores_5xx": 0,
       "tasa_5xx": 0.0,
       "latencia_ms": {
-        "p50": 3.0,
-        "p95": 19.8,
-        "promedio": 4.27
+        "p50": 2.9,
+        "p95": 19.7,
+        "promedio": 4.0
       },
       "clasificaciones": {
         "total": 600,
@@ -316,7 +319,9 @@
       "ultimo_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "primer_error": null,
       "registros_sin_cadena": 0,
-      "registros_legado": 0
+      "registros_legado": 0,
+      "verificado_hace_s": 3.4,
+      "eventos_actuales": 500
     }
   }
 }

@@ -321,7 +321,7 @@ async function cargarAuditoria() {
       kpi(pe.LISTO_PARA_REVISION_FINAL || 0, "listas para firma", "ok") +
       kpi(pe.REQUIERE_GLOSADOR || 0, "requieren glosador", "warn") +
       kpi(pe.CON_DISCREPANCIAS || 0, "con discrepancias", "err") +
-      kpi(integ.integra ? "Íntegra" : "ROTA", `cadena de hashes · ${integ.eventos} eventos`, integ.integra ? "ok" : "err");
+      kpi(integ.integra ? "Íntegra" : "ROTA", `cadena de hashes · ${etiquetaEventos(integ)}`, integ.integra ? "ok" : "err");
     $("#tabla-usuarios tbody").innerHTML = met.usuarios.map((u) => {
       const corr = u.correcciones === undefined ? "—" : `${u.correcciones} <span class="hint">(esperadas ≈ ${u.correcciones_esperadas})</span>`;
       const tip = u.p_sin_correcciones === undefined ? "" : ` title="Probabilidad de ver tan pocas correcciones si se revisara con diligencia: ${u.p_sin_correcciones}"`;
@@ -339,6 +339,11 @@ async function cargarAuditoria() {
 $("#btn-auditoria").addEventListener("click", cargarAuditoria);
 
 /* ------------------------------------------------------------ monitoreo */
+// La verificación completa se reutiliza unos segundos: si hay eventos más nuevos que los verificados, se dice.
+const etiquetaEventos = (i) => {
+  const vivos = i.eventos_actuales ?? i.eventos;
+  return vivos === i.eventos ? `${vivos} eventos` : `${i.eventos} de ${vivos} eventos verificados`;
+};
 const ESTADO_DERIVA = {
   ok: ["ok", "Estable"], advertencia: ["warn", "Advertencia"], alerta: ["err", "Alerta de deriva"],
   insuficiente: ["", "Datos insuficientes"],
@@ -364,7 +369,7 @@ async function cargarMonitoreo() {
       kpi(pct(t.tasa_5xx, 1), "errores 5xx", t.errores_5xx ? "err" : "ok") +
       kpi(c.total, "partidas clasificadas") +
       kpi(pct(c.tasa_escalamiento, 0), "escaladas al glosador", "warn") +
-      kpi(ia.integra ? "Íntegra" : "ROTA", `auditoría · ${ia.eventos} eventos`, ia.integra ? "ok" : "err");
+      kpi(ia.integra ? "Íntegra" : "ROTA", `auditoría · ${etiquetaEventos(ia)}`, ia.integra ? "ok" : "err");
     const dv = d.deriva, [cls, txt] = ESTADO_DERIVA[dv.estado] || ["", dv.estado];
     $("#mon-deriva-estado").innerHTML = `<span class="badge ${cls}">${esc(txt)}</span>`;
     $("#mon-deriva").innerHTML = dv.estado === "insuficiente"

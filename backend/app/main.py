@@ -168,11 +168,15 @@ def _observar_clasificacion(st, c: dict) -> None:
 
 
 def _integridad_cacheada(st, ttl: float = 30.0) -> dict:
-    """La verificación recorre toda la cadena (O(n)); se reutiliza unos segundos entre scrapes."""
+    """La verificación recorre toda la cadena (O(n)); se reutiliza unos segundos entre scrapes.
+
+    El resultado cacheado puede tener hasta `ttl` segundos, así que se anota su antigüedad y el conteo de eventos en
+    vivo (barato): un número obsoleto no debe presentarse como el estado actual."""
     ahora = time.monotonic()
     if st.integridad_cache is None or ahora - st.integridad_cache[0] > ttl:
         st.integridad_cache = (ahora, st.auditoria.verificar_integridad())
-    return st.integridad_cache[1]
+    desde, resultado = st.integridad_cache
+    return {**resultado, "verificado_hace_s": round(ahora - desde, 1), "eventos_actuales": st.auditoria.contar_eventos()}
 
 
 async def integridad_auditoria(request: Request) -> JSONResponse:
@@ -187,7 +191,8 @@ async def monitoreo(request: Request) -> JSONResponse:
         "version_app": __version__, "entorno": settings.app_env,
         "modelo": {**st.clasificador.identidad(), "politica": {
             "umbral_confianza": st.clasificador.umbral_confianza, "margen_minimo": st.clasificador.margen_minimo,
-            "cobertura_minima": st.clasificador.cobertura_minima}},
+            "cobertura_minima": st.clasificador.cobertura_minima},
+                   "politica_diferencias": st.clasificador.politica_sobrescrita},
         "trafico": st.metricas.resumen(),
         "deriva": deriva,
         "integridad_auditoria": await run_in_threadpool(_integridad_cacheada, st),

@@ -7,7 +7,7 @@ ARG BASE_IMAGE=python:3.13-slim
 FROM ${BASE_IMAGE}
 
 LABEL org.opencontainers.image.title="pedimento-seguro-web" \
-      org.opencontainers.image.version="1.0.0"
+      org.opencontainers.image.version="2.0.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 HOME=/tmp
 WORKDIR /web

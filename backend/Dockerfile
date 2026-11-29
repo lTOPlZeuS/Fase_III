@@ -6,15 +6,20 @@
 ARG BASE_IMAGE=python:3.13-slim
 FROM ${BASE_IMAGE}
 
+# Commit que origina la imagen (lo inyecta CI). Sin él, el linaje del modelo declara commit "desconocido" y árbol sucio.
+ARG GIT_SHA=""
+
 LABEL org.opencontainers.image.title="pedimento-seguro-api" \
       org.opencontainers.image.description="API de prevalidación de pedimentos asistida por IA" \
-      org.opencontainers.image.version="1.0.0"
+      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.revision="${GIT_SHA}"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    HOME=/tmp
+    HOME=/tmp \
+    GIT_SHA=${GIT_SHA}
 
 WORKDIR /app
 
@@ -27,10 +32,11 @@ COPY app ./app
 COPY ml ./ml
 COPY samples ./samples
 
-# 3) El modelo se entrena durante el build: la imagen es reproducible a partir del código
-RUN python -m ml.entrenar > /app/ml/entrenamiento.log \
-    && mkdir -p /app/data \
-    && chown -R 10001:10001 /app/data
+# 3) Pipeline de datos → entrenamiento → evaluación → compuerta de calidad (y no regresión contra producción).
+#    Si algún criterio falla, el build falla: una imagen con un modelo que no pasó la compuerta no llega a existir.
+RUN python -m ml.pipeline todo --sin-registro --contra-produccion > /app/ml/pipeline.log 2>&1 \
+    || (cat /app/ml/pipeline.log; exit 1)
+RUN mkdir -p /app/data && chown -R 10001:10001 /app/data
 
 # 4) Ejecutar sin privilegios de root
 USER 10001:10001

@@ -162,3 +162,16 @@ def test_endpoint_monitoreo_estructura(client, texto_factura_1, pedimento_ok):
     assert d["trafico"]["clasificaciones"]["total"] >= 3
     assert d["deriva"]["estado"] in {"insuficiente", "ok", "advertencia", "alerta"}
     assert d["integridad_auditoria"]["integra"] is True
+
+
+def test_el_conteo_de_eventos_es_en_vivo_aunque_la_verificacion_este_cacheada(client, texto_factura_1, pedimento_ok):
+    """Regresión: el panel mostraba el conteo del primer scrape (0) durante 30 s aunque ya hubiera eventos."""
+    antes = client.get("/api/monitoreo").json()["integridad_auditoria"]
+    client.post("/api/prevalidar", json={"texto_factura": texto_factura_1, "pedimento": pedimento_ok})
+    despues = client.get("/api/monitoreo").json()["integridad_auditoria"]
+    assert despues["eventos_actuales"] > antes["eventos_actuales"]
+    assert despues["verificado_hace_s"] >= 0 and despues["integra"] is True
+    texto = client.get("/metrics").text
+    linea = next(ln for ln in texto.splitlines() if ln.startswith("pedimento_auditoria_eventos "))
+    assert int(linea.split()[1]) == client.get("/api/monitoreo").json()["integridad_auditoria"]["eventos_actuales"]
+    assert "pedimento_auditoria_verificacion_edad_segundos" in texto

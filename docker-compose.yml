@@ -9,16 +9,22 @@ services:
       context: ./backend
       args:
         BASE_IMAGE: ${BASE_IMAGE:-python:3.13-slim}
-    image: pedimento-seguro-api:1.0.0
+        GIT_SHA: ${GIT_SHA:-}
+    image: pedimento-seguro-api:2.0.0
     container_name: pedimento-api
     ports:
       - "${API_PORT:-8000}:8000"
     environment:
-      APP_ENV: ${APP_ENV:-docker-compose}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
-      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.60}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      - APP_ENV=${APP_ENV:-docker-compose}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-2}
+      # La política de escalamiento (umbral, margen, cobertura) viaja DENTRO del modelo: es la que la compuerta de
+      # calidad aprobó. Estas variables solo se pasan si se definen en el entorno del anfitrión; si se definen y
+      # difieren, la API lo declara en /api/monitoreo y en la métrica pedimento_politica_sobrescrita.
+      - CONFIDENCE_THRESHOLD
+      - MARGIN_MIN
+      - COVERAGE_MIN
     volumes:
       - auditoria:/app/data
     healthcheck:
@@ -34,7 +40,7 @@ services:
       context: ./frontend
       args:
         BASE_IMAGE: ${BASE_IMAGE:-python:3.13-slim}
-    image: pedimento-seguro-web:1.0.0
+    image: pedimento-seguro-web:2.0.0
     container_name: pedimento-web
     ports:
       - "${WEB_PORT:-8080}:8080"

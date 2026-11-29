@@ -16,8 +16,7 @@ services:
         value: https://pedimento-seguro-web.onrender.com
       - key: WEB_CONCURRENCY
         value: "1"
-      - key: CONFIDENCE_THRESHOLD
-        value: "0.60"
+      # La política de escalamiento viaja dentro del modelo aprobado; no se fija aquí (ver docker-compose.yml).
 
   - type: web
     name: pedimento-seguro-web

@@ -22,6 +22,7 @@ import csv
 import json
 import random
 import statistics
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -215,6 +216,8 @@ def main() -> int:
     ap.add_argument("--salida", type=Path, default=RAIZ / "docs" / "evidencias" / "fase3" / "operacion")
     ap.add_argument("--semilla", type=int, default=7)
     ap.add_argument("--prevalidaciones", type=int, default=100)
+    ap.add_argument("--permitir-trafico-previo", action="store_true",
+                    help="no abortar si el servidor ya tiene observaciones (la evidencia deja de ser un escenario aislado)")
     ap.add_argument("--sin-ruido", action="store_true", help="descripciones tal como están en los casos de referencia")
     ap.add_argument("--partidas", type=int, default=4)
     ap.add_argument("--tasa-error", type=float, default=0.10)
@@ -227,6 +230,10 @@ def main() -> int:
     args = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
     salida = {"tipo": "simulación sintética", "ruido_superficial": not a.sin_ruido, "parametros": args,
               "modelo": c.json("GET", "/api/health").get("modelo"), "inicio": instantanea(c)}
+    if salida["inicio"]["observaciones"] > 0 and not a.permitir_trafico_previo:
+        print(f"ERROR: el servidor ya tiene {salida['inicio']['observaciones']} observaciones; el escenario no estaría aislado. "
+              "Use una API nueva (scripts/simulacion_completa.sh) o --permitir-trafico-previo.", file=sys.stderr)
+        return 2
     print(f"Etapa A · operación normal ({a.prevalidaciones} prevalidaciones × {a.partidas} partidas)…")
     salida["etapa_a"] = etapa_a(c, rng, a.prevalidaciones, a.partidas, a.tasa_error, not a.sin_ruido)
     salida["tras_a"] = instantanea(c)

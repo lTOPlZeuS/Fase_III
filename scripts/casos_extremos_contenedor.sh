@@ -35,7 +35,7 @@ despues=$(curl -s "$API/api/metricas" | python3 -c "import sys,json; print(json.
 echo "   prevalidaciones antes: $antes · después del reinicio: $despues"
 
 echo; echo "7) Configuración por variable de entorno: CONFIDENCE_THRESHOLD=0.999"
-docker run --rm -d --name api-umbral -p 8001:8000 -e CONFIDENCE_THRESHOLD=0.999 pedimento-seguro-api:1.0.0 >/dev/null; sleep 7
+docker run --rm -d --name api-umbral -p 8001:8000 -e CONFIDENCE_THRESHOLD=0.999 pedimento-seguro-api:2.0.0 >/dev/null; sleep 7
 curl -s -X POST http://localhost:8001/api/clasificar -H "$J" -d '{"descripcion":"Laptop 14 pulgadas Core i5"}' | python3 -c "
 import sys,json; d=json.load(sys.stdin); print('   confianza', d['confianza'], '· escalar', d['escalar_a_glosador'], '·', d['motivos_escalamiento'])"
 docker rm -f api-umbral >/dev/null

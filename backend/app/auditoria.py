@@ -167,6 +167,10 @@ class Auditoria:
             self._con.commit()
         return did
 
+    def contar_eventos(self) -> int:
+        """Eventos encadenados en este momento (consulta barata, no verifica la cadena)."""
+        return self._con.execute("SELECT COUNT(*) FROM cadena").fetchone()[0]
+
     def verificar_integridad(self) -> dict:
         """Recalcula la cadena completa. Detecta registros modificados, eliminados o insertados sin cadena."""
         with self._lock:

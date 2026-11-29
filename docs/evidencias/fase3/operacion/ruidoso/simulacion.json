@@ -3,9 +3,10 @@
   "ruido_superficial": true,
   "parametros": {
     "api": "http://localhost:8000",
-    "salida": "docs/evidencias/fase3/operacion/ruidoso",
+    "salida": "/home/claude/work/Fase_III/docs/evidencias/fase3/operacion/ruidoso",
     "semilla": 7,
     "prevalidaciones": 100,
+    "permitir_trafico_previo": false,
     "sin_ruido": false,
     "partidas": 4,
     "tasa_error": 0.1,
@@ -222,8 +223,8 @@
   },
   "cliente": {
     "solicitudes": 736,
-    "latencia_p50_ms": 3.3,
-    "latencia_p95_ms": 17.0
+    "latencia_p50_ms": 3.2,
+    "latencia_p95_ms": 16.1
   },
   "metricas_uso": {
     "prevalidaciones": 100,
@@ -268,7 +269,7 @@
   "integridad_auditoria": {
     "integra": true,
     "eventos": 500,
-    "ultimo_hash": "598ea62cecc7c3ec206b9d076fc60ebae21342ad415d4650a1ab724c08a112d3",
+    "ultimo_hash": "5266126eed5a36e17fa0de5eb36e67901fd0eb5992b08f1ab68aa4fc8616f890",
     "primer_error": null,
     "registros_sin_cadena": 0,
     "registros_legado": 0
@@ -280,22 +281,24 @@
       "version": "2026.11.29-72689e8e",
       "sha256": "25322ba3f56db855",
       "huella": "72689e8ea0da86c6f265c1baac4aaa6217dea2bef7bda8e41f2992afffd4c8e1",
+      "politica_sobrescrita": false,
       "politica": {
         "umbral_confianza": 0.55,
         "margen_minimo": 0.2,
         "cobertura_minima": 0.25
-      }
+      },
+      "politica_diferencias": {}
     },
     "trafico": {
-      "tiempo_activo_s": 5.5,
-      "solicitudes": 738,
+      "tiempo_activo_s": 4.0,
+      "solicitudes": 739,
       "errores_4xx": 0,
       "errores_5xx": 0,
       "tasa_5xx": 0.0,
       "latencia_ms": {
         "p50": 2.9,
-        "p95": 19.8,
-        "promedio": 4.39
+        "p95": 19.7,
+        "promedio": 4.33
       },
       "clasificaciones": {
         "total": 620,
@@ -339,7 +342,9 @@
       "ultimo_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "primer_error": null,
       "registros_sin_cadena": 0,
-      "registros_legado": 0
+      "registros_legado": 0,
+      "verificado_hace_s": 3.7,
+      "eventos_actuales": 500
     }
   }
 }

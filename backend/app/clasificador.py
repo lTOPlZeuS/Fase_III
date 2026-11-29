@@ -12,6 +12,8 @@ marca cuándo la partida debe escalarse al glosador.
 from __future__ import annotations
 
 import hashlib
+import json
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -128,6 +130,17 @@ class ClasificadorLocal:
             else politica.get("margen_minimo", 0.15)
         self.cobertura_minima = cobertura_minima if cobertura_minima is not None \
             else politica.get("cobertura_minima", 0.34)
+        # Una variable de entorno que fuerza un valor distinto al aprobado rompe la consistencia entrenamiento-servicio:
+        # se declara (info, monitoreo, auditoría y métricas) en vez de aplicarse en silencio.
+        self.politica_sobrescrita: dict[str, dict[str, float]] = {
+            campo: {"aprobada": politica[campo], "en_servicio": valor}
+            for campo, valor in (("umbral_confianza", self.umbral_confianza), ("margen_minimo", self.margen_minimo),
+                                 ("cobertura_minima", self.cobertura_minima))
+            if campo in politica and abs(valor - politica[campo]) > 1e-9
+        }
+        if self.politica_sobrescrita:
+            logging.getLogger("pedimento_seguro").warning(json.dumps(
+                {"evento": "politica_sobrescrita", "version": self.version, "diferencias": self.politica_sobrescrita}))
         union: FeatureUnion = self.pipeline.named_steps["features"]
         self._vec_palabras: TfidfVectorizer = dict(union.transformer_list)["palabras"]
         self._vocab = set(self._vec_palabras.vocabulary_)
@@ -195,7 +208,8 @@ class ClasificadorLocal:
 
     def identidad(self) -> dict:
         """Identificador corto del modelo en servicio; se guarda en cada registro de auditoría."""
-        return {"version": self.version, "sha256": self.sha256[:16], "huella": self.linaje.get("huella")}
+        return {"version": self.version, "sha256": self.sha256[:16], "huella": self.linaje.get("huella"),
+                "politica_sobrescrita": bool(self.politica_sobrescrita)}
 
     def info(self) -> dict:
         return {
@@ -208,5 +222,6 @@ class ClasificadorLocal:
             "umbral_confianza": self.umbral_confianza,
             "margen_minimo": self.margen_minimo,
             "cobertura_minima": self.cobertura_minima,
+            "politica_sobrescrita": self.politica_sobrescrita,
             "metricas": self.metricas,
         }
