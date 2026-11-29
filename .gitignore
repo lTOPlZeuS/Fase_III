@@ -1,0 +1,33 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secretos y configuración local (usar .env.example como plantilla)
+.env
+*.pem
+*.key
+
+# Artefactos generados por el pipeline (se reconstruyen desde código + datos + params)
+backend/ml/artefactos/
+backend/ml/reportes/
+backend/data/
+*.db
+*.db-journal
+
+# Salidas locales de ejecución
+/tmp/
+*.log
+!docs/evidencias/**/*.log
