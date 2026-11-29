@@ -1,0 +1,7 @@
+sin cambios Base intacta  →  íntegra=True eventos=500
+DETECTADA   Se cambia el estado de una prevalidación  →  íntegra=False eventos=500 · el registro fue modificado después de escribirse
+DETECTADA   Se altera una decisión humana (corregir → aceptar)  →  íntegra=False eventos=500 · el registro fue modificado después de escribirse
+DETECTADA   Se borra un registro de en medio  →  íntegra=False eventos=500 · el registro fue eliminado
+DETECTADA   Se borra un eslabón de la cadena  →  íntegra=False eventos=499 · enlace roto: falta o cambió un evento anterior
+DETECTADA   Se inserta un registro falso sin pasar por la cadena  →  íntegra=False eventos=500
+ANCLA       Se trunca la cola (último evento y su registro)  →  íntegra=True eventos=499

@@ -1,0 +1,9 @@
+SIMULACRO DE ROLLBACK (sobre una copia del registro; el registro real no se modifica)
+
+Antes : Producción: 2026.11.29-72689e8e · Staging: — · 2 versión(es)
+Rollback ejecutado
+Después: Producción: 2026.11.29-0ddc2d46 · Staging: — · 2 versión(es)
+  2026.11.29-0ddc2d46  produccion reemplazado por 2026.11.29-72689e8e en produccion | restaurado a producción desde 2026.11.29-72689e8e
+  2026.11.29-72689e8e  archivado  promovido a produccion | revertido; producción vuelve a 2026.11.29-0ddc2d46
+
+Volver a promover la versión revertida sin pasar por staging se rechaza: Para promover a produccion la versión debe estar en 'staging' (está en 'archivado')

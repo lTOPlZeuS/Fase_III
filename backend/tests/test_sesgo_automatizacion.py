@@ -2,7 +2,8 @@
 import pytest
 from scipy.stats import binom
 
-from app.auditoria import Auditoria, cdf_binomial
+from app.auditoria import Auditoria, cdf_binomial, error_esperado_de_metricas, sesgo_automatizacion
+from ml.pipeline import retroalimentacion
 
 
 @pytest.fixture
@@ -73,3 +74,30 @@ def test_endpoint_metricas_publica_el_contexto_estadistico(client, texto_factura
     u = _por_usuario(m)["ana.test"]
     assert {"correcciones", "correcciones_esperadas", "p_sin_correcciones"} <= set(u)
     assert u["alerta_sesgo_automatizacion"] is False
+
+
+def test_error_esperado_se_calcula_con_validacion_y_casos_reales():
+    m = {"validacion": {"ejemplos": 60, "exactitud_top1": 0.9667}, "casos_reales": {"ejemplos": 80, "exactitud_top1": 0.975}}
+    assert error_esperado_de_metricas(m) == pytest.approx(4 / 140, abs=1e-3)
+    perfecto = {"validacion": {"ejemplos": 60, "exactitud_top1": 1.0}, "casos_reales": {"ejemplos": 80, "exactitud_top1": 1.0}}
+    assert error_esperado_de_metricas(perfecto) == 0.01, "piso de 1 %: un modelo que acertó pocos casos no es infalible"
+    assert error_esperado_de_metricas({"casos_reales": {"ejemplos": 80, "exactitud_top1": 0.97}}) is None   # modelo de Fase II
+
+
+def test_regla_unica_api_y_exportador_coinciden():
+    for n, acep in [(30, 30), (200, 200), (194 + 6, 194), (10, 10)]:
+        alerta, _ = sesgo_automatizacion(n, acep, error_esperado=0.03)
+        assert alerta == (n >= 20 and acep / n > 0.98 and cdf_binomial(n - acep, n, 0.03) < 0.05)
+
+
+def test_exportacion_no_descarta_etiquetas_de_quien_revisa_con_diligencia(aud, tmp_path):
+    """Un revisor con 100 % de aceptación en una muestra corta no es sospechoso: sus etiquetas se conservan."""
+    ruta = tmp_path / "auditoria.db"
+    pid = aud.registrar_prevalidacion("F-1", "h", "CON_DISCREPANCIAS", {"factura_extraida": {"partidas": [
+        {"secuencia": i, "descripcion": f"laptop modelo {i}"} for i in range(1, 31)]}})
+    for i in range(1, 31):
+        aud.registrar_decision(pid, i, "fraccion", "8471.30.01", "aceptar", None, "ana")
+    fijo = retroalimentacion.exportar(ruta, tmp_path / "fijo.csv")                       # regla de Fase II
+    estadistica = retroalimentacion.exportar(ruta, tmp_path / "est.csv", error_esperado=0.03)
+    assert fijo["usuarios_con_sesgo"] == ["ana"] and fijo["etiquetas_exportadas"] == 0
+    assert estadistica["usuarios_con_sesgo"] == [] and estadistica["etiquetas_exportadas"] == 30

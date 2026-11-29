@@ -1,0 +1,12 @@
+{
+  "decisiones": 400,
+  "rechazadas": 0,
+  "excluidas_por_sesgo": 148,
+  "sin_descripcion": 0,
+  "fraccion_no_catalogada": 0,
+  "contradictorias": 0,
+  "etiquetas_exportadas": 227,
+  "usuarios_con_sesgo": [
+    "beto.apresurado"
+  ]
+}

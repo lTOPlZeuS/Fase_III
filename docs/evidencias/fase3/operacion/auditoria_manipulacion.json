@@ -1,0 +1,102 @@
+{
+  "ancla_ultimo_hash": "598ea62cecc7c3ec206b9d076fc60ebae21342ad415d4650a1ab724c08a112d3",
+  "escenarios": [
+    {
+      "escenario": "Base intacta",
+      "operacion": "sin cambios",
+      "cadena_integra": true,
+      "detectada_internamente": false,
+      "eventos": 500,
+      "primer_error": null,
+      "registros_sin_cadena": 0,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": false
+    },
+    {
+      "escenario": "Se cambia el estado de una prevalidación",
+      "operacion": "UPDATE prevalidaciones SET estado='LISTO_PARA_REVISION_FINAL'",
+      "cadena_integra": false,
+      "detectada_internamente": true,
+      "eventos": 500,
+      "primer_error": {
+        "seq": 51,
+        "tipo": "prevalidacion",
+        "registro_id": "6fff0351-93ed-4b45-a24c-b99d86b8b48e",
+        "motivo": "el registro fue modificado después de escribirse"
+      },
+      "registros_sin_cadena": 0,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": true
+    },
+    {
+      "escenario": "Se altera una decisión humana (corregir → aceptar)",
+      "operacion": "UPDATE decisiones SET decision='aceptar'",
+      "cadena_integra": false,
+      "detectada_internamente": true,
+      "eventos": 500,
+      "primer_error": {
+        "seq": 184,
+        "tipo": "decision",
+        "registro_id": "8c46f3da-3cf5-44c9-b2b4-6ff95692764e",
+        "motivo": "el registro fue modificado después de escribirse"
+      },
+      "registros_sin_cadena": 0,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": true
+    },
+    {
+      "escenario": "Se borra un registro de en medio",
+      "operacion": "DELETE FROM prevalidaciones",
+      "cadena_integra": false,
+      "detectada_internamente": true,
+      "eventos": 500,
+      "primer_error": {
+        "seq": 51,
+        "tipo": "prevalidacion",
+        "registro_id": "6fff0351-93ed-4b45-a24c-b99d86b8b48e",
+        "motivo": "el registro fue eliminado"
+      },
+      "registros_sin_cadena": 0,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": true
+    },
+    {
+      "escenario": "Se borra un eslabón de la cadena",
+      "operacion": "DELETE FROM cadena WHERE seq = 5",
+      "cadena_integra": false,
+      "detectada_internamente": true,
+      "eventos": 499,
+      "primer_error": {
+        "seq": 6,
+        "tipo": "prevalidacion",
+        "registro_id": "86a0114c-4bbd-4da1-abea-357fd8457405",
+        "motivo": "enlace roto: falta o cambió un evento anterior"
+      },
+      "registros_sin_cadena": 1,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": true
+    },
+    {
+      "escenario": "Se inserta un registro falso sin pasar por la cadena",
+      "operacion": "INSERT INTO prevalidaciones …",
+      "cadena_integra": false,
+      "detectada_internamente": true,
+      "eventos": 500,
+      "primer_error": null,
+      "registros_sin_cadena": 1,
+      "ultimo_hash_coincide_con_ancla_externa": true,
+      "detectada_con_ancla": true
+    },
+    {
+      "escenario": "Se trunca la cola (último evento y su registro)",
+      "operacion": "DELETE de los últimos registros",
+      "cadena_integra": true,
+      "detectada_internamente": false,
+      "eventos": 499,
+      "primer_error": null,
+      "registros_sin_cadena": 0,
+      "ultimo_hash_coincide_con_ancla_externa": false,
+      "detectada_con_ancla": true
+    }
+  ]
+}

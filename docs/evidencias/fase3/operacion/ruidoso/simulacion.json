@@ -1,0 +1,345 @@
+{
+  "tipo": "simulación sintética",
+  "ruido_superficial": true,
+  "parametros": {
+    "api": "http://localhost:8000",
+    "salida": "docs/evidencias/fase3/operacion/ruidoso",
+    "semilla": 7,
+    "prevalidaciones": 100,
+    "sin_ruido": false,
+    "partidas": 4,
+    "tasa_error": 0.1,
+    "desviadas": 160,
+    "paso": 20,
+    "fraccion_normal_en_deriva": 0.2
+  },
+  "modelo": null,
+  "inicio": {
+    "observaciones": 0,
+    "estado": "insuficiente",
+    "psi_confianza": null,
+    "psi_cobertura": null,
+    "p_valor_clases": null,
+    "p_valor_escalamiento": null,
+    "senales": [
+      "Se requieren 100 observaciones para evaluar (hay 0)"
+    ]
+  },
+  "etapa_a": {
+    "prevalidaciones": 100,
+    "partidas": 400,
+    "exactitud_sugerencia": 0.9725,
+    "tasa_escalamiento": 0.365,
+    "errores_captura_inyectados": 48,
+    "errores_captura_detectados_R14": 48,
+    "sensibilidad_deteccion": 1.0,
+    "decisiones": {
+      "aceptar": 394,
+      "corregir": 6,
+      "rechazar": 0
+    },
+    "sugerencias_incorrectas_aceptadas": 5
+  },
+  "tras_a": {
+    "observaciones": 400,
+    "estado": "advertencia",
+    "psi_confianza": 0.0045,
+    "psi_cobertura": 0.1006,
+    "p_valor_clases": 0.9903878328122544,
+    "p_valor_escalamiento": 0.27949262975172573,
+    "senales": [
+      "Cobertura de vocabulario cambió (PSI 0.101): llegan descripciones con términos nuevos"
+    ]
+  },
+  "etapa_b": {
+    "desviadas_enviadas": 172,
+    "desviadas_escaladas": 171,
+    "fraccion_desviadas_escaladas": 0.9942,
+    "serie_deteccion": [
+      {
+        "observaciones": 420,
+        "estado": "advertencia",
+        "psi_confianza": 0.0154,
+        "psi_cobertura": 0.1196,
+        "p_valor_clases": 0.9908892004991349,
+        "p_valor_escalamiento": 0.08663181681961607,
+        "senales": [
+          "Cobertura de vocabulario cambió (PSI 0.120): llegan descripciones con términos nuevos"
+        ],
+        "observaciones_desviadas_acumuladas": 18
+      },
+      {
+        "observaciones": 440,
+        "estado": "advertencia",
+        "psi_confianza": 0.0235,
+        "psi_cobertura": 0.1319,
+        "p_valor_clases": 0.989666747728703,
+        "p_valor_escalamiento": 0.04996631635554105,
+        "senales": [
+          "Cobertura de vocabulario cambió (PSI 0.132): llegan descripciones con términos nuevos"
+        ],
+        "observaciones_desviadas_acumuladas": 29
+      },
+      {
+        "observaciones": 460,
+        "estado": "advertencia",
+        "psi_confianza": 0.0443,
+        "psi_cobertura": 0.1663,
+        "p_valor_clases": 0.9821708458406967,
+        "p_valor_escalamiento": 0.01806265567112675,
+        "senales": [
+          "Cobertura de vocabulario cambió (PSI 0.166): llegan descripciones con términos nuevos"
+        ],
+        "observaciones_desviadas_acumuladas": 46
+      },
+      {
+        "observaciones": 480,
+        "estado": "advertencia",
+        "psi_confianza": 0.0654,
+        "psi_cobertura": 0.1854,
+        "p_valor_clases": 0.9743649802456338,
+        "p_valor_escalamiento": 0.00802581209475095,
+        "senales": [
+          "Cobertura de vocabulario cambió (PSI 0.185): llegan descripciones con términos nuevos"
+        ],
+        "observaciones_desviadas_acumuladas": 60
+      },
+      {
+        "observaciones": 500,
+        "estado": "advertencia",
+        "psi_confianza": 0.0935,
+        "psi_cobertura": 0.2186,
+        "p_valor_clases": 0.9679285827188956,
+        "p_valor_escalamiento": 0.002071258324065184,
+        "senales": [
+          "Cobertura de vocabulario cambió (PSI 0.219): llegan descripciones con términos nuevos"
+        ],
+        "observaciones_desviadas_acumuladas": 78
+      },
+      {
+        "observaciones": 520,
+        "estado": "advertencia",
+        "psi_confianza": 0.1202,
+        "psi_cobertura": 0.2418,
+        "p_valor_clases": 0.9524956863671555,
+        "p_valor_escalamiento": 0.0007788797883665488,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.120)",
+          "Cobertura de vocabulario cambió (PSI 0.242): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 47% (p=7.8e-04)"
+        ],
+        "observaciones_desviadas_acumuladas": 94
+      },
+      {
+        "observaciones": 540,
+        "estado": "alerta",
+        "psi_confianza": 0.1479,
+        "psi_cobertura": 0.2678,
+        "p_valor_clases": 0.9244551568543178,
+        "p_valor_escalamiento": 0.00025194954231277933,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.148)",
+          "Cobertura de vocabulario cambió (PSI 0.268): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 49% (p=2.5e-04)"
+        ],
+        "observaciones_desviadas_acumuladas": 111
+      },
+      {
+        "observaciones": 560,
+        "estado": "alerta",
+        "psi_confianza": 0.1728,
+        "psi_cobertura": 0.2974,
+        "p_valor_clases": 0.9159046549982703,
+        "p_valor_escalamiento": 8.089887875462054e-05,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.173)",
+          "Cobertura de vocabulario cambió (PSI 0.297): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 50% (p=8.1e-05)"
+        ],
+        "observaciones_desviadas_acumuladas": 126
+      },
+      {
+        "observaciones": 580,
+        "estado": "alerta",
+        "psi_confianza": 0.1922,
+        "psi_cobertura": 0.3164,
+        "p_valor_clases": 0.9072256144536949,
+        "p_valor_escalamiento": 4.1566656340696895e-05,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.192)",
+          "Cobertura de vocabulario cambió (PSI 0.316): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 51% (p=4.2e-05)"
+        ],
+        "observaciones_desviadas_acumuladas": 140
+      },
+      {
+        "observaciones": 600,
+        "estado": "alerta",
+        "psi_confianza": 0.2266,
+        "psi_cobertura": 0.3436,
+        "p_valor_clases": 0.8719692570579345,
+        "p_valor_escalamiento": 1.1512924542822489e-05,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.227)",
+          "Cobertura de vocabulario cambió (PSI 0.344): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 52% (p=1.2e-05)"
+        ],
+        "observaciones_desviadas_acumuladas": 159
+      },
+      {
+        "observaciones": 620,
+        "estado": "alerta",
+        "psi_confianza": 0.2429,
+        "psi_cobertura": 0.3639,
+        "p_valor_clases": 0.8230657329673621,
+        "p_valor_escalamiento": 3.741966154047205e-06,
+        "senales": [
+          "Distribución de confianza cambió (PSI 0.243)",
+          "Cobertura de vocabulario cambió (PSI 0.364): llegan descripciones con términos nuevos",
+          "Cambió la tasa de escalamiento: 31% → 53% (p=3.7e-06)"
+        ],
+        "observaciones_desviadas_acumuladas": 172
+      }
+    ],
+    "desviadas_hasta_primera_senal": {
+      "estado_antes_de_la_deriva": "advertencia",
+      "advertencia": null,
+      "alerta": 111
+    }
+  },
+  "tras_b": {
+    "observaciones": 620,
+    "estado": "alerta",
+    "psi_confianza": 0.2429,
+    "psi_cobertura": 0.3639,
+    "p_valor_clases": 0.8230657329673621,
+    "p_valor_escalamiento": 3.741966154047205e-06,
+    "senales": [
+      "Distribución de confianza cambió (PSI 0.243)",
+      "Cobertura de vocabulario cambió (PSI 0.364): llegan descripciones con términos nuevos",
+      "Cambió la tasa de escalamiento: 31% → 53% (p=3.7e-06)"
+    ]
+  },
+  "cliente": {
+    "solicitudes": 736,
+    "latencia_p50_ms": 3.3,
+    "latencia_p95_ms": 17.0
+  },
+  "metricas_uso": {
+    "prevalidaciones": 100,
+    "por_estado": {
+      "CON_DISCREPANCIAS": 31,
+      "LISTO_PARA_REVISION_FINAL": 8,
+      "REQUIERE_GLOSADOR": 61
+    },
+    "usuarios": [
+      {
+        "usuario": "ana.revisora",
+        "decisiones": 140,
+        "tasa_aceptacion": 0.9857,
+        "correcciones": 2,
+        "correcciones_esperadas": 4.0,
+        "p_sin_correcciones": 0.2342,
+        "alerta_sesgo_automatizacion": false
+      },
+      {
+        "usuario": "beto.apresurado",
+        "decisiones": 148,
+        "tasa_aceptacion": 1.0,
+        "correcciones": 0,
+        "correcciones_esperadas": 4.2,
+        "p_sin_correcciones": 0.0137,
+        "alerta_sesgo_automatizacion": true
+      },
+      {
+        "usuario": "carla.mixta",
+        "decisiones": 112,
+        "tasa_aceptacion": 0.9643,
+        "correcciones": 4,
+        "correcciones_esperadas": 3.2,
+        "p_sin_correcciones": 0.783,
+        "alerta_sesgo_automatizacion": false
+      }
+    ],
+    "umbral_alerta_aceptacion": 0.98,
+    "error_esperado": 0.0286,
+    "alfa": 0.05
+  },
+  "integridad_auditoria": {
+    "integra": true,
+    "eventos": 500,
+    "ultimo_hash": "598ea62cecc7c3ec206b9d076fc60ebae21342ad415d4650a1ab724c08a112d3",
+    "primer_error": null,
+    "registros_sin_cadena": 0,
+    "registros_legado": 0
+  },
+  "monitoreo_final": {
+    "version_app": "2.0.0",
+    "entorno": "produccion-simulada",
+    "modelo": {
+      "version": "2026.11.29-72689e8e",
+      "sha256": "25322ba3f56db855",
+      "huella": "72689e8ea0da86c6f265c1baac4aaa6217dea2bef7bda8e41f2992afffd4c8e1",
+      "politica": {
+        "umbral_confianza": 0.55,
+        "margen_minimo": 0.2,
+        "cobertura_minima": 0.25
+      }
+    },
+    "trafico": {
+      "tiempo_activo_s": 5.5,
+      "solicitudes": 738,
+      "errores_4xx": 0,
+      "errores_5xx": 0,
+      "tasa_5xx": 0.0,
+      "latencia_ms": {
+        "p50": 2.9,
+        "p95": 19.8,
+        "promedio": 4.39
+      },
+      "clasificaciones": {
+        "total": 620,
+        "escaladas": 329,
+        "tasa_escalamiento": 0.5306,
+        "confianza_media": 0.6691
+      },
+      "prevalidaciones_por_estado": {
+        "REQUIERE_GLOSADOR": 61,
+        "CON_DISCREPANCIAS": 31,
+        "LISTO_PARA_REVISION_FINAL": 8
+      },
+      "decisiones": {
+        "aceptar": 394,
+        "corregir": 6
+      }
+    },
+    "deriva": {
+      "observaciones": 620,
+      "estado": "alerta",
+      "psi_confianza": 0.2429,
+      "psi_cobertura": 0.3639,
+      "p_valor_clases": 0.8230657329673621,
+      "p_valor_escalamiento": 3.741966154047205e-06,
+      "senales": [
+        "Distribución de confianza cambió (PSI 0.243)",
+        "Cobertura de vocabulario cambió (PSI 0.364): llegan descripciones con términos nuevos",
+        "Cambió la tasa de escalamiento: 31% → 53% (p=3.7e-06)"
+      ],
+      "ventana_minima": 100,
+      "tasa_escalamiento_ventana": 0.5306,
+      "tasa_escalamiento_referencia": 0.3143,
+      "cobertura_media_ventana": 0.4547,
+      "cobertura_media_referencia": 0.6055,
+      "confianza_media_ventana": 0.6691,
+      "confianza_media_referencia": 0.836
+    },
+    "integridad_auditoria": {
+      "integra": true,
+      "eventos": 0,
+      "ultimo_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "primer_error": null,
+      "registros_sin_cadena": 0,
+      "registros_legado": 0
+    }
+  }
+}

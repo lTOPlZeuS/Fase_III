@@ -95,7 +95,12 @@ def main(argv: list[str] | None = None) -> int:
             print(registro.resumen())
             return 0
         if a.cmd == "exportar-retroalimentacion":
-            print(json.dumps(retroalimentacion.exportar(a.db, a.salida), ensure_ascii=False, indent=2))
+            import joblib
+
+            from app.auditoria import error_esperado_de_metricas
+            modelo = ARTEFACTOS / "modelo.joblib"
+            err = error_esperado_de_metricas(joblib.load(modelo).get("metricas", {})) if modelo.exists() else None
+            print(json.dumps(retroalimentacion.exportar(a.db, a.salida, error_esperado=err), ensure_ascii=False, indent=2))
             return 0
         if a.cmd == "todo":
             return flujo.todo(registrar=not a.sin_registro, contra_produccion=a.contra_produccion)

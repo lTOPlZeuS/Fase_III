@@ -70,6 +70,31 @@ def _ahora() -> str:
 
 
 
+def error_esperado_de_metricas(metricas: dict) -> float | None:
+    """Error del modelo en datos retenidos (validación + casos reales), con piso de 1 % para no volver
+    infalible a un modelo que acertó los pocos casos disponibles. None si el artefacto no trae validación
+    (modelo de Fase II): en ese caso rige la regla de umbral fijo."""
+    try:
+        n_err = sum(metricas[k]["ejemplos"] * (1 - metricas[k]["exactitud_top1"]) for k in ("validacion", "casos_reales"))
+        n_tot = sum(metricas[k]["ejemplos"] for k in ("validacion", "casos_reales"))
+        return max(0.01, n_err / n_tot)
+    except (KeyError, TypeError, ZeroDivisionError):
+        return None
+
+
+def sesgo_automatizacion(n: int, aceptadas: int, alerta_aceptacion: float = 0.98, minimo_decisiones: int = 20,
+                         error_esperado: float | None = None, alfa: float = 0.05) -> tuple[bool, float | None]:
+    """Única definición de la alerta R3 (la usan /api/metricas y la exportación de retroalimentación).
+
+    Devuelve (alerta, p) con p = P(correcciones ≤ observadas | n, error_esperado), o None sin error esperado."""
+    tasa = aceptadas / n if n else 0.0
+    alerta = bool(n >= minimo_decisiones and tasa > alerta_aceptacion)
+    if error_esperado is None:
+        return alerta, None
+    p = cdf_binomial(n - aceptadas, n, error_esperado)
+    return alerta and p < alfa, p
+
+
 def cdf_binomial(k: int, n: int, p: float) -> float:
     """P(X ≤ k) para X ~ Binomial(n, p), sin dependencias (n es del orden de cientos)."""
     if k >= n:
@@ -197,13 +222,10 @@ class Auditoria:
             n, acep = r["n"], r["acep"] or 0
             tasa = acep / n if n else 0.0
             item = {"usuario": r["usuario"], "decisiones": n, "tasa_aceptacion": round(tasa, 4)}
-            alerta = bool(n >= minimo_decisiones and tasa > alerta_aceptacion)
-            if error_esperado is not None:
-                correcciones = n - acep
-                p = cdf_binomial(correcciones, n, error_esperado)
-                item.update({"correcciones": correcciones, "correcciones_esperadas": round(n * error_esperado, 1),
+            alerta, p = sesgo_automatizacion(n, acep, alerta_aceptacion, minimo_decisiones, error_esperado, alfa)
+            if p is not None:
+                item.update({"correcciones": n - acep, "correcciones_esperadas": round(n * error_esperado, 1),
                              "p_sin_correcciones": round(p, 4)})
-                alerta = alerta and p < alfa
             item["alerta_sesgo_automatizacion"] = alerta
             usuarios.append(item)
         resultado = {"prevalidaciones": total_prev, "por_estado": por_estado, "usuarios": usuarios,

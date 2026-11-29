@@ -1,0 +1,60 @@
+# HELP pedimento_http_requests_total Solicitudes HTTP por método, ruta y código
+# TYPE pedimento_http_requests_total counter
+pedimento_http_requests_total{metodo="GET",ruta="/api/auditoria/integridad",status="200"} 1
+pedimento_http_requests_total{metodo="GET",ruta="/api/catalogo",status="200"} 1
+pedimento_http_requests_total{metodo="GET",ruta="/api/health",status="200"} 1
+pedimento_http_requests_total{metodo="GET",ruta="/api/metricas",status="200"} 1
+pedimento_http_requests_total{metodo="GET",ruta="/api/monitoreo",status="200"} 15
+pedimento_http_requests_total{metodo="POST",ruta="/api/clasificar",status="200"} 220
+pedimento_http_requests_total{metodo="POST",ruta="/api/decisiones",status="201"} 400
+pedimento_http_requests_total{metodo="POST",ruta="/api/prevalidar",status="201"} 100
+# HELP pedimento_http_request_duration_seconds Duración de las solicitudes HTTP
+# TYPE pedimento_http_request_duration_seconds histogram
+pedimento_http_request_duration_seconds_bucket{le="0.005"} 632
+pedimento_http_request_duration_seconds_bucket{le="0.01"} 637
+pedimento_http_request_duration_seconds_bucket{le="0.025"} 737
+pedimento_http_request_duration_seconds_bucket{le="0.05"} 739
+pedimento_http_request_duration_seconds_bucket{le="0.1"} 739
+pedimento_http_request_duration_seconds_bucket{le="0.25"} 739
+pedimento_http_request_duration_seconds_bucket{le="0.5"} 739
+pedimento_http_request_duration_seconds_bucket{le="1.0"} 739
+pedimento_http_request_duration_seconds_bucket{le="2.5"} 739
+pedimento_http_request_duration_seconds_bucket{le="5.0"} 739
+pedimento_http_request_duration_seconds_bucket{le="+Inf"} 739
+pedimento_http_request_duration_seconds_sum 3.242009
+pedimento_http_request_duration_seconds_count 739
+# HELP pedimento_clasificaciones_total Partidas clasificadas, por escalamiento al glosador
+# TYPE pedimento_clasificaciones_total counter
+pedimento_clasificaciones_total{escalada="false"} 291
+pedimento_clasificaciones_total{escalada="true"} 329
+# HELP pedimento_prevalidaciones_total Prevalidaciones completadas por estado
+# TYPE pedimento_prevalidaciones_total counter
+pedimento_prevalidaciones_total{estado="CON_DISCREPANCIAS"} 31
+pedimento_prevalidaciones_total{estado="LISTO_PARA_REVISION_FINAL"} 8
+pedimento_prevalidaciones_total{estado="REQUIERE_GLOSADOR"} 61
+# HELP pedimento_decisiones_total Decisiones humanas registradas
+# TYPE pedimento_decisiones_total counter
+pedimento_decisiones_total{decision="aceptar"} 394
+pedimento_decisiones_total{decision="corregir"} 6
+# HELP pedimento_info Versión de la aplicación y del modelo en servicio
+# TYPE pedimento_info gauge
+pedimento_info{version="2.0.0",modelo="2026.11.29-72689e8e",sha256="25322ba3f56db855"} 1
+# HELP pedimento_deriva_estado Estado de deriva: -1 insuficiente, 0 ok, 1 advertencia, 2 alerta
+# TYPE pedimento_deriva_estado gauge
+pedimento_deriva_estado 2
+# HELP pedimento_deriva_psi PSI de la ventana en operación contra la referencia del modelo
+# TYPE pedimento_deriva_psi gauge
+pedimento_deriva_psi{variable="confianza"} 0.2429
+pedimento_deriva_psi{variable="cobertura"} 0.3639
+# HELP pedimento_deriva_ventana_observaciones Observaciones en la ventana de deriva
+# TYPE pedimento_deriva_ventana_observaciones gauge
+pedimento_deriva_ventana_observaciones 620
+# HELP pedimento_auditoria_integra 1 si la cadena de hashes de la auditoría es íntegra, 0 si no
+# TYPE pedimento_auditoria_integra gauge
+pedimento_auditoria_integra 1
+# HELP pedimento_auditoria_eventos Eventos encadenados en la bitácora de auditoría
+# TYPE pedimento_auditoria_eventos gauge
+pedimento_auditoria_eventos 0
+# HELP pedimento_uptime_seconds Segundos desde el inicio del proceso
+# TYPE pedimento_uptime_seconds gauge
+pedimento_uptime_seconds 5.5

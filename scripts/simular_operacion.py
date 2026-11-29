@@ -225,8 +225,8 @@ def main() -> int:
 
     rng, c = random.Random(a.semilla), Cliente(a.api)
     args = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
-    salida = {"tipo": "simulación sintética", "ruido_superficial": not a.sin_ruido, "parametros": args, "modelo": c.json("GET", "/api/health").get("modelo"),
-              "inicio": instantanea(c)}
+    salida = {"tipo": "simulación sintética", "ruido_superficial": not a.sin_ruido, "parametros": args,
+              "modelo": c.json("GET", "/api/health").get("modelo"), "inicio": instantanea(c)}
     print(f"Etapa A · operación normal ({a.prevalidaciones} prevalidaciones × {a.partidas} partidas)…")
     salida["etapa_a"] = etapa_a(c, rng, a.prevalidaciones, a.partidas, a.tasa_error, not a.sin_ruido)
     salida["tras_a"] = instantanea(c)

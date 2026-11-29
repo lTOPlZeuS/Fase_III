@@ -4,8 +4,8 @@ Cada decisión del analista sobre una fracción sugerida es una etiqueta verific
   aceptar  → la fracción sugerida era correcta
   corregir → la fracción correcta es `valor_final`
   rechazar → sin etiqueta utilizable (se omite)
-Se excluyen las decisiones de analistas con alerta de sesgo de automatización (riesgo R3), porque
-quien acepta casi todo sin revisar produce etiquetas poco confiables. El resultado NO entra solo al
+Se excluyen las decisiones de analistas con alerta de sesgo de automatización (riesgo R3; misma regla que
+/api/metricas), porque quien acepta casi todo sin revisar produce etiquetas poco confiables. El resultado NO entra solo al
 entrenamiento: un humano lo revisa y lo incorpora por pull request, y la validación de datos corre
 de nuevo (incluida la prueba de fuga).
 """
@@ -17,17 +17,19 @@ import sqlite3
 from pathlib import Path
 
 from app import catalogo
+from app.auditoria import sesgo_automatizacion
 
 
 def exportar(db_path: str | Path, salida_csv: str | Path, excluir_sesgo: bool = True,
-             minimo_decisiones: int = 20, alerta_aceptacion: float = 0.98) -> dict:
+             minimo_decisiones: int = 20, alerta_aceptacion: float = 0.98, error_esperado: float | None = None) -> dict:
+    """`error_esperado` activa la misma regla estadística de /api/metricas; sin él rige el umbral fijo de Fase II."""
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         sesgados: set[str] = set()
         if excluir_sesgo:
             for r in con.execute("SELECT usuario, COUNT(*) n, SUM(decision='aceptar') a FROM decisiones GROUP BY usuario"):
-                if r["n"] >= minimo_decisiones and r["a"] / r["n"] > alerta_aceptacion:
+                if sesgo_automatizacion(r["n"], r["a"] or 0, alerta_aceptacion, minimo_decisiones, error_esperado)[0]:
                     sesgados.add(r["usuario"])
         etiquetas: dict[str, tuple[str, str]] = {}
         stats = {"decisiones": 0, "rechazadas": 0, "excluidas_por_sesgo": 0, "sin_descripcion": 0,
