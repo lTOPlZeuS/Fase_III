@@ -1,0 +1,46 @@
+== 1/5 Validación de datos ==
+  PASA  D01  Esquema de entrenamiento — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de validacion — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de prueba — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de fuera_catalogo_validacion — columnas ['descripcion']
+  PASA  D01  Esquema de fuera_catalogo_prueba — columnas ['descripcion']
+  PASA  D02  Longitud de descripciones — 2980 descripciones revisadas; fuera de rango: 0 []
+  PASA  D03  Etiquetas en el catálogo — fracciones no catalogadas: ninguna
+  PASA  D04  Todas las clases presentes en entrenamiento, validación y prueba — clases faltantes: ninguna
+  PASA  D04b Ejemplos mínimos por clase en entrenamiento — mínimo 140 por clase (exigido 20); clases con pocos: ninguna
+  PASA  D05  Balance de clases en entrenamiento — min/max = 1.00 (exigido ≥ 0.5)
+  PASA  D06  Sin etiquetas contradictorias en entrenamiento — descripciones con más de una fracción: 0 []
+  PASA  D06b Duplicados exactos en entrenamiento — 58 duplicados (2.1%; máximo 5%). Inflan la prueba sintética, por eso las decisiones se toman con los casos redactados a mano
+  PASA  D07  Sin fuga: validacion no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: prueba no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: fuera_catalogo_validacion no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: fuera_catalogo_prueba no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D08  Conjuntos de evaluación disjuntos entre sí — solapes: ninguno
+  PASA  D09  Tamaño de los conjuntos — tamaños: {'entrenamiento': 2800, 'validacion': 60, 'prueba': 80, 'fuera_catalogo_validacion': 20, 'fuera_catalogo_prueba': 20}
+Validación de datos: APROBADA (0 errores, 0 advertencias)
+
+== 2/5 Entrenamiento ==
+Modelo 2026.11.29-72689e8e entrenado con 2240 ejemplos y 20 clases en 0.8 s
+
+== 3/5 Evaluación ==
+Validación (60): top-1 96.7% · automatización no sensibles 81.2% · errores silenciosos 0
+Prueba (80):     top-1 97.5% · top-3 100.0% · precisión no escaladas 100.0% · errores silenciosos 0
+Fuera de catálogo: validación 100% · prueba 100% · latencia p95 3.14 ms
+
+== 4/5 Compuerta de calidad ==
+  PASA  G01 Exactitud top-1 (prueba, 80 casos): 0.975 (umbral ≥ 0.9)
+  PASA  G02 Exactitud top-3 (prueba): 1.0 (umbral ≥ 0.97)
+  PASA  G03 Precisión de sugerencias no escaladas (R1): 1.0 (umbral ≥ 0.97)
+  PASA  G04 Errores silenciosos en prueba: 0 (umbral ≤ 0)
+  PASA  G05 Errores silenciosos en validación: 0 (umbral ≤ 0)
+  PASA  G06 Fuera de catálogo escalado (prueba): 1.0 (umbral ≥ 0.9)
+  PASA  G07 Fuera de catálogo escalado (validación): 1.0 (umbral ≥ 0.9)
+  PASA  G08 Sectores sensibles siempre escalados: 1.0 (umbral = 1.0)
+  PASA  G09 Latencia p95 por partida (ms): 3.14 (umbral ≤ 50)
+  PASA  G10 Tamaño del modelo (MB): 2.38 (umbral ≤ 25)
+  PASA  G11 Sin regresión de top-1 vs. producción (2026.11.29-72689e8e): 0.975 (umbral ≥ 0.955)
+  PASA  G12 Sin más errores silenciosos que producción: 0 (umbral ≤ 0)
+  PASA  G13 Sin pérdida de automatización vs. producción: 0.8906 (umbral ≥ 0.8406)
+Compuerta de calidad: APROBADA · comparada con producción 2026.11.29-72689e8e
+
+== 5/5 Registro omitido (--sin-registro) ==

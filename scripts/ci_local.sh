@@ -22,7 +22,7 @@ RESUMEN="$SALIDA/resumen.txt"
 
 paso() {  # paso NN "descripción" comando...
   local n="$1" desc="$2"; shift 2
-  local log="$SALIDA/${n}_$(echo "$desc" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cs 'A-Za-z0-9' '_' | cut -c1-40).log"
+  local log="$SALIDA/${n}_$(echo "$desc" | python3 -c 'import sys,unicodedata as u,re;t=u.normalize("NFKD",sys.stdin.read());print(re.sub(r"[^A-Za-z0-9]+","_",t.encode("ascii","ignore").decode()).strip("_")[:40])').log"
   local t0=$SECONDS
   echo "▶ $n $desc"
   if "$@" > "$log" 2>&1; then estado="PASA"; else estado="FALLA"; FALLAS=$((FALLAS+1)); tail -15 "$log"; fi

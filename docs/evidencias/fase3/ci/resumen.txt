@@ -1,0 +1,14 @@
+CI local · commit fa5a7b32c47ff760e1978dce791f855d362ed966 · 2026-11-29T23:33:25Z · python 3.13.18
+Paso Descripción                                                   Estado  Segundos
+01   Análisis estático (make lint)                                PASA    0
+02   Pruebas de la suite completa (make test)                       PASA    20
+03   Pruebas de datos (make datos)                                  PASA    2
+04   Entrenamiento, evaluación y compuerta (make modelo)           PASA    3
+05   Reproducibilidad del modelo (make reproducibilidad)            PASA    1
+06   Estado del registro de modelos (make estado)                   PASA    2
+07   Levantar API y frontend nativos (sustituye a docker compose)   PASA    1
+08   Prueba de humo de extremo a extremo (17 verificaciones; 18 con MODELO_ESPERADO) PASA    1
+
+No ejecutado aquí: construcción de imágenes y docker compose (sin daemon Docker), pip-audit y Trivy (sin red),
+workflows en GitHub Actions y sincronización de Argo CD. Ver README, sección CI/CD.
+RESULTADO: todos los pasos pasaron.

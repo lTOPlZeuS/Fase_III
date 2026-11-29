@@ -1,0 +1,3 @@
+  PASA  Misma huella de entradas (datos + parámetros + política)
+  PASA  Mismas métricas de prueba (|Δ| ≤ tolerancia)
+Pesos idénticos bit a bit: True · Reproducible: True

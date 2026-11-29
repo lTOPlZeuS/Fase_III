@@ -1,0 +1,19 @@
+  PASA  D01  Esquema de entrenamiento — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de validacion — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de prueba — columnas ['descripcion', 'fraccion']
+  PASA  D01  Esquema de fuera_catalogo_validacion — columnas ['descripcion']
+  PASA  D01  Esquema de fuera_catalogo_prueba — columnas ['descripcion']
+  PASA  D02  Longitud de descripciones — 2980 descripciones revisadas; fuera de rango: 0 []
+  PASA  D03  Etiquetas en el catálogo — fracciones no catalogadas: ninguna
+  PASA  D04  Todas las clases presentes en entrenamiento, validación y prueba — clases faltantes: ninguna
+  PASA  D04b Ejemplos mínimos por clase en entrenamiento — mínimo 140 por clase (exigido 20); clases con pocos: ninguna
+  PASA  D05  Balance de clases en entrenamiento — min/max = 1.00 (exigido ≥ 0.5)
+  PASA  D06  Sin etiquetas contradictorias en entrenamiento — descripciones con más de una fracción: 0 []
+  PASA  D06b Duplicados exactos en entrenamiento — 58 duplicados (2.1%; máximo 5%). Inflan la prueba sintética, por eso las decisiones se toman con los casos redactados a mano
+  PASA  D07  Sin fuga: validacion no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: prueba no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: fuera_catalogo_validacion no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D07  Sin fuga: fuera_catalogo_prueba no aparece en entrenamiento — coincidencias exactas (normalizadas): 0 []
+  PASA  D08  Conjuntos de evaluación disjuntos entre sí — solapes: ninguno
+  PASA  D09  Tamaño de los conjuntos — tamaños: {'entrenamiento': 2800, 'validacion': 60, 'prueba': 80, 'fuera_catalogo_validacion': 20, 'fuera_catalogo_prueba': 20}
+Validación de datos: APROBADA (0 errores, 0 advertencias)
