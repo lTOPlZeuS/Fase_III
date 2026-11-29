@@ -1,0 +1,13 @@
+# Configuración mínima de Prometheus para Pedimento Seguro (ejemplo para staging/producción).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+
+rule_files:
+  - alertas.yml
+
+scrape_configs:
+  - job_name: pedimento-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["pedimento-api:8000"]

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pedimento-config
+data:
+  APP_ENV: base
+  LOG_LEVEL: INFO
+  MAX_BODY_BYTES: "5242880"
+  # Un solo proceso por pod: las métricas Prometheus y la ventana de deriva viven en memoria por proceso.
+  WEB_CONCURRENCY: "1"
+  # Sustituidos por cada overlay
+  CORS_ORIGINS: https://base.pedimento-seguro.example
+  API_BASE_URL: https://api.base.pedimento-seguro.example
+  # La política de escalamiento (umbral, margen, cobertura) NO se define aquí: viaja dentro del modelo aprobado.
+  # Definir CONFIDENCE_THRESHOLD / MARGIN_MIN / COVERAGE_MIN la sobrescribiría; la API lo declara
+  # (métrica pedimento_politica_sobrescrita) y la alerta PedimentoPoliticaSobrescrita avisa.

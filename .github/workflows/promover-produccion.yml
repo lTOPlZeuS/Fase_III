@@ -1,0 +1,55 @@
+name: Promover a producción
+
+# La compuerta humana de producción es un pull request: el entorno `production` exige revisores aprobados para ejecutar
+# este flujo, y CODEOWNERS exige revisión sobre deploy/k8s/overlays/production. Al fusionar, Argo CD sincroniza.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta de imagen que ya está desplegada en staging (sha-xxxxxxx)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  pr-produccion:
+    name: Abrir pull request de promoción
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Promover en el registro el modelo que está en staging
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          VERSION="$(python -c "import json; print(json.load(open('ml/registro/registro.json'))['staging'])")"
+          test -n "$VERSION" -a "$VERSION" != "None" || { echo "No hay un modelo en staging"; exit 1; }
+          python -m ml.pipeline promover "$VERSION" --a produccion
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Escribir el estado deseado de producción (exige que la etiqueta esté en staging)
+        run: python scripts/gitops_promote.py production --tag "$TAG" --modelo "$VERSION"
+      - name: Abrir el pull request
+        run: |
+          RAMA="promover/produccion-$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$RAMA"
+          git add deploy backend/ml/registro
+          git commit -m "chore(gitops): producción → $TAG (modelo $VERSION)"
+          git push origin "$RAMA"
+          gh pr create --base main --head "$RAMA" \
+            --title "Promover a producción: $TAG (modelo $VERSION)" \
+            --body "Promueve a producción la etiqueta \`$TAG\` y el modelo \`$VERSION\`, que ya están en staging y pasaron la compuerta de calidad. Revertir: \`git revert\` de la fusión."

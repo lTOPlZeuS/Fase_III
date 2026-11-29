@@ -6,3 +6,4 @@ data/
 ml/artefactos/
 *.db
 .env
+ml/reportes/

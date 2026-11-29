@@ -70,5 +70,17 @@ MON=$(curl -fsS "$API/api/monitoreo") && [ "$(echo "$MON" | json 'd["integridad_
 INT=$(curl -fsS "$API/api/auditoria/integridad") && [ "$(echo "$INT" | json 'd["integra"]')" = "True" ] \
   && ok "GET /api/auditoria/integridad → cadena íntegra ($(echo "$INT" | json 'd["eventos"]') eventos)" || falla "GET /api/auditoria/integridad"
 
+# Política de escalamiento: la que aprobó la compuerta de calidad viaja con el modelo; nada debe sobrescribirla en silencio
+[ "$(echo "$MON" | json 'd["modelo"]["politica_sobrescrita"]')" = "False" ] \
+  && ok "Política de escalamiento: la del modelo aprobado (umbral $(echo "$MON" | json 'd["modelo"]["politica"]["umbral_confianza"]'), sin sobrescritura)" \
+  || falla "Política de escalamiento sobrescrita: $(echo "$MON" | json 'd["modelo"]["politica_diferencias"]')"
+
+# Opcional (CD): el modelo servido es exactamente el que el registro dice que debe estar desplegado
+if [ -n "${MODELO_ESPERADO:-}" ]; then
+  ACTUAL=$(curl -fsS "$API/api/modelo" | json 'd["version"]')
+  [ "$ACTUAL" = "$MODELO_ESPERADO" ] && ok "Modelo desplegado = modelo esperado ($ACTUAL)" \
+    || falla "Modelo desplegado '$ACTUAL' ≠ esperado '$MODELO_ESPERADO'"
+fi
+
 echo "Resultado: $((TOTAL-FALLAS))/$TOTAL verificaciones aprobadas"
 [ "$FALLAS" -eq 0 ]

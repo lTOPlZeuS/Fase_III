@@ -9,6 +9,7 @@
   revertir                   regresa producción a la versión anterior
   verificar [VERSION]        comprueba que el modelo reconstruido coincide con el registrado
   estado                     muestra el registro
+  version                    imprime la versión del modelo construido (la usa el CD)
   experimentos               barrido de hiperparámetros y política (selección en validación, comparación en prueba)
   exportar-retroalimentacion --db RUTA --salida CSV
   todo [--sin-registro] [--contra-produccion]
@@ -46,7 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("revertir")
     v = sub.add_parser("verificar")
     v.add_argument("version", nargs="?")
+    v.add_argument("--omitir-si-no-registrada", action="store_true",
+                   help="(CI) una versión nueva aún no registrada no es un error: se verificará al registrarla")
     sub.add_parser("estado")
+    sub.add_parser("version", help="imprime la versión del modelo construido (artefacto actual)")
     sub.add_parser("experimentos")
     r = sub.add_parser("exportar-retroalimentacion")
     r.add_argument("--db", required=True)
@@ -83,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "verificar":
             import joblib
             version = a.version or joblib.load(ARTEFACTOS / "modelo.joblib")["version"]
+            if a.omitir_si_no_registrada and version not in registro.cargar()["versiones"]:
+                print(f"Versión {version} aún no registrada: la reproducibilidad se verifica al registrarla (omitido).")
+                return 0
             res = registro.verificar(version, ARTEFACTOS / "modelo.joblib", _metricas_guardadas())
             for chk in res["verificaciones"]:
                 print(f"  {'PASA ' if chk['ok'] else 'FALLA'} {chk['verificacion']}")
@@ -90,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if res["reproducible"] else 1
         if a.cmd == "experimentos":
             experimentos.imprimir(experimentos.ejecutar(cargar_params()))
+            return 0
+        if a.cmd == "version":
+            import joblib
+            print(joblib.load(ARTEFACTOS / "modelo.joblib")["version"])
             return 0
         if a.cmd == "estado":
             print(registro.resumen())

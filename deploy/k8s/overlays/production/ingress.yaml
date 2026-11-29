@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pedimento
+spec:
+  tls:
+    - hosts: [pedimento-seguro.example, api.pedimento-seguro.example]
+      secretName: pedimento-tls
+  rules:
+    - host: pedimento-seguro.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pedimento-web
+                port:
+                  name: http
+    - host: api.pedimento-seguro.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pedimento-api
+                port:
+                  name: http

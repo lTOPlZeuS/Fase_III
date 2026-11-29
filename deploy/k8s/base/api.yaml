@@ -1,0 +1,93 @@
+# API REST + modelo. Réplica única y estrategia Recreate: la bitácora de auditoría es un archivo SQLite con cadena
+# de hashes y un volumen ReadWriteOnce no se comparte entre pods. Escalar horizontalmente exige migrar la auditoría a
+# una base de datos de red (ver docs: "Limitaciones conocidas").
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedimento-api
+  labels:
+    app.kubernetes.io/name: pedimento-api
+    app.kubernetes.io/component: api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pedimento-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pedimento-api
+        app.kubernetes.io/component: api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8000"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: ghcr.io/ltoplzeus/pedimento-seguro-api:sha-0000000
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pedimento-config
+          env:
+            - name: PORT
+              value: "8000"
+            - name: DB_PATH
+              value: /app/data/auditoria.db
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: auditoria
+              mountPath: /app/data
+      volumes:
+        - name: auditoria
+          persistentVolumeClaim:
+            claimName: pedimento-auditoria
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedimento-api
+  labels:
+    app.kubernetes.io/name: pedimento-api
+spec:
+  selector:
+    app.kubernetes.io/name: pedimento-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

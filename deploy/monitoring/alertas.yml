@@ -1,0 +1,75 @@
+# Reglas de alerta de Pedimento Seguro. Cada regla enlaza a un runbook (RB-xx) del Documento Técnico de Operación.
+# Severidades:  page   → despierta a quien está de guardia (afecta o puede afectar decisiones)
+#               ticket → se atiende en horario laboral (degradación lenta o carga de trabajo)
+# Criterio: la deriva en nivel "advertencia" NO despierta a nadie; la simulación de operación mostró que ruido superficial
+# en las descripciones (erratas, códigos de referencia) la eleva sin efecto en la exactitud.
+groups:
+  - name: pedimento-disponibilidad
+    rules:
+      - alert: PedimentoApiCaida
+        expr: up{job="pedimento-api"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          resumen: La API de Pedimento Seguro no responde al scrape
+          runbook: RB-01
+      - alert: PedimentoErrores5xx
+        expr: >
+          sum(rate(pedimento_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(pedimento_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          resumen: Más del 2 % de las solicitudes terminan en error de servidor
+          runbook: RB-02
+      - alert: PedimentoLatenciaP95Alta
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(pedimento_http_request_duration_seconds_bucket[5m]))) > 0.25
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          resumen: La latencia p95 supera 250 ms (en operación simulada fue ≈ 20 ms)
+          runbook: RB-03
+
+  - name: pedimento-modelo
+    rules:
+      - alert: PedimentoDerivaAdvertencia
+        expr: pedimento_deriva_estado == 1
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          resumen: Deriva en advertencia (PSI ≥ 0.10 o cambio significativo de mezcla/escalamiento)
+          runbook: RB-04
+      - alert: PedimentoDerivaAlerta
+        expr: pedimento_deriva_estado == 2
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          resumen: Deriva en alerta (PSI ≥ 0.25) respecto a la referencia del modelo en servicio
+          runbook: RB-04
+      - alert: PedimentoEscalamientoAlto
+        expr: >
+          sum(rate(pedimento_clasificaciones_total{escalada="true"}[1h]))
+          / sum(rate(pedimento_clasificaciones_total[1h])) > 0.60
+        for: 1h
+        labels: {severity: ticket}
+        annotations:
+          resumen: Más del 60 % de las partidas se escalan al glosador (referencia ≈ 31-36 %); crece la carga humana
+          runbook: RB-07
+      - alert: PedimentoPoliticaSobrescrita
+        expr: pedimento_politica_sobrescrita == 1
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          resumen: La política de escalamiento en servicio difiere de la que aprobó la compuerta de calidad
+          runbook: RB-06
+
+  - name: pedimento-auditoria
+    rules:
+      - alert: PedimentoAuditoriaRota
+        expr: pedimento_auditoria_integra == 0
+        for: 0m
+        labels: {severity: page}
+        annotations:
+          resumen: La cadena de hashes de la bitácora de auditoría no es íntegra (posible manipulación o corrupción)
+          runbook: RB-05

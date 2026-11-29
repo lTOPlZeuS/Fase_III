@@ -1,0 +1,7 @@
+# Quien debe revisar cada cambio. Con protección de rama, GitHub exige su aprobación.
+*                                      @lTOPlZeuS
+/.github/                              @lTOPlZeuS
+/backend/ml/params.yaml                @lTOPlZeuS
+/backend/ml/registro/                  @lTOPlZeuS
+/backend/ml/data/                      @lTOPlZeuS
+/deploy/k8s/overlays/production/       @lTOPlZeuS

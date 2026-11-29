@@ -304,3 +304,16 @@ def test_apuntador_de_staging_obsoleto_no_archiva_la_version_en_produccion(model
     registro.promover("2026.12.02-bbbbbbbb", "staging", reg)
     r = registro.cargar(reg)
     assert r["versiones"][v1]["estado"] == "produccion" and r["produccion"] == v1
+
+
+def test_promover_es_idempotente(modelo_evaluado, params, reg):
+    """Un job de CD reintentado no debe fallar ni duplicar el historial."""
+    ruta, metricas = modelo_evaluado
+    v, _ = registro.registrar(ruta, metricas, _aprobada(metricas, params), reg)
+    registro.promover(v, "staging", reg)
+    n = len(registro.cargar(reg)["versiones"][v]["historial"])
+    registro.promover(v, "staging", reg)
+    assert len(registro.cargar(reg)["versiones"][v]["historial"]) == n
+    registro.promover(v, "produccion", reg)
+    registro.promover(v, "produccion", reg)
+    assert registro.cargar(reg)["produccion"] == v

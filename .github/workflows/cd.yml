@@ -1,0 +1,124 @@
+name: CD
+
+# Entrega continua con GitOps. Este flujo NO despliega: construye imágenes inmutables, promueve el modelo en el registro
+# y escribe el estado deseado de STAGING en Git. Argo CD observa el repositorio y sincroniza el clúster.
+# A producción se llega solo con el flujo "Promover a producción" (pull request revisado).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGEN_API: ghcr.io/ltoplzeus/pedimento-seguro-api
+  IMAGEN_WEB: ghcr.io/ltoplzeus/pedimento-seguro-web
+
+jobs:
+  imagenes:
+    name: Construir y publicar imágenes
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      tag: ${{ steps.meta.outputs.tag }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - id: meta
+        run: |
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Iniciar sesión en GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construir (el build del backend ejecuta la compuerta de calidad del modelo)
+        run: |
+          docker build --build-arg GIT_SHA="$SHA" -t "$IMAGEN_API:${{ steps.meta.outputs.tag }}" backend
+          docker build -t "$IMAGEN_WEB:${{ steps.meta.outputs.tag }}" frontend
+      - name: Publicar (etiqueta inmutable sha-<commit>; nunca latest)
+        run: |
+          docker push "$IMAGEN_API:${{ steps.meta.outputs.tag }}"
+          docker push "$IMAGEN_WEB:${{ steps.meta.outputs.tag }}"
+
+  promover-staging:
+    name: Promover el modelo y escribir el estado deseado de staging
+    needs: imagenes
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: write
+    env:
+      SHA: ${{ needs.imagenes.outputs.sha }}
+      TAG: ${{ needs.imagenes.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: ¿main sigue en el commit que se construyó?
+        id: vigente
+        run: |
+          # Si main avanzó solo con commits de promoción (deploy/ y registro de modelos) el código es el mismo.
+          CAMBIOS="$(git diff --name-only "$SHA" HEAD -- backend frontend ':(exclude)backend/ml/registro' 2>/dev/null || echo 'desconocido')"
+          if [ "$(git rev-parse HEAD)" = "$SHA" ] || { git merge-base --is-ancestor "$SHA" HEAD && [ -z "$CAMBIOS" ]; }; then
+            echo "vigente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main avanzó con cambios de código; esta promoción se omite (la ejecución de ese commit se encargará)."
+            echo "vigente=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.vigente.outputs.vigente == 'true'
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Registrar el candidato y promoverlo a staging
+        if: steps.vigente.outputs.vigente == 'true'
+        working-directory: backend
+        env:
+          GIT_SHA: ${{ needs.imagenes.outputs.sha }}
+        run: |
+          pip install -r requirements.txt
+          python -m ml.pipeline todo --contra-produccion
+          VERSION="$(python -m ml.pipeline version)"
+          python -m ml.pipeline promover "$VERSION" --a staging
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Escribir el estado deseado (imágenes y modelo) y publicarlo en main
+        if: steps.vigente.outputs.vigente == 'true'
+        run: |
+          python scripts/gitops_promote.py staging --tag "$TAG" --modelo "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy backend/ml/registro
+          if git diff --cached --quiet; then
+            echo "Sin cambios: staging ya estaba en ese estado."
+          else
+            git commit -m "chore(gitops): staging → $TAG (modelo $VERSION) [skip ci]"
+            git push origin HEAD:main
+          fi
+      - name: Esperar a Argo CD y verificar que staging sirve el modelo esperado
+        if: steps.vigente.outputs.vigente == 'true' && vars.STAGING_API_URL != ''
+        env:
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+          STAGING_WEB_URL: ${{ vars.STAGING_WEB_URL }}
+        run: |
+          for i in $(seq 1 40); do
+            ACTUAL="$(curl -fsS "$STAGING_API_URL/api/modelo" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin)["version"])' || true)"
+            [ "$ACTUAL" = "$VERSION" ] && break
+            sleep 15
+          done
+          [ "$ACTUAL" = "$VERSION" ] || { echo "Staging sirve '$ACTUAL', se esperaba '$VERSION'"; exit 1; }
+          MODELO_ESPERADO="$VERSION" bash scripts/smoke_test.sh "$STAGING_API_URL" "$STAGING_WEB_URL" "$STAGING_WEB_URL"

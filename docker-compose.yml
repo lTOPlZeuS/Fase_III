@@ -18,7 +18,7 @@ services:
       - APP_ENV=${APP_ENV:-docker-compose}
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-2}
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-1}
       # La política de escalamiento (umbral, margen, cobertura) viaja DENTRO del modelo: es la que la compuerta de
       # calidad aprobó. Estas variables solo se pasan si se definen en el entorno del anfitrión; si se definen y
       # difieren, la API lo declara en /api/monitoreo y en la métrica pedimento_politica_sobrescrita.

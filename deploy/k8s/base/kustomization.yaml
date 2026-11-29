@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Base común a todos los entornos. Las etiquetas de imagen y la configuración propia de cada entorno
+# viven en deploy/k8s/overlays/<entorno>; ahí es donde el pipeline de CD escribe el estado deseado.
+resources:
+  - configmap.yaml
+  - pvc.yaml
+  - api.yaml
+  - web.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: pedimento-seguro
+    includeSelectors: false

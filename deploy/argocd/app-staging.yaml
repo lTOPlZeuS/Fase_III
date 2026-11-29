@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pedimento-seguro-staging
+  namespace: argocd
+spec:
+  project: pedimento-seguro
+  source:
+    repoURL: https://github.com/lTOPlZeuS/Fase_III.git
+    targetRevision: main
+    path: deploy/k8s/overlays/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pedimento-staging
+  syncPolicy:
+    # Git es la fuente de verdad: lo que se fusiona en main se aplica, y cualquier cambio manual en el clúster se revierte.
+    # En producción la compuerta humana es el pull request que modifica overlays/production (CODEOWNERS + aprobación).
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 2m

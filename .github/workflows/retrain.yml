@@ -1,0 +1,54 @@
+name: Reentrenamiento y reproducibilidad
+
+# Semanal y bajo demanda. Comprueba que (1) el modelo en producción se reproduce bit a bit a partir del repositorio
+# (detecta que una actualización de dependencias rompa la reproducibilidad) y (2) si hay datos nuevos etiquetados,
+# que el candidato pase la compuerta contra producción. Un candidato NUNCA se promueve solo: se propone por pull request.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  reentrenar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Pruebas de datos
+        run: make datos
+      - name: Entrenar y aplicar la compuerta contra producción (falla el flujo si no pasa)
+        run: make modelo
+      - name: Reproducibilidad del modelo en producción
+        run: make reproducibilidad
+      - name: Proponer el candidato si es una versión nueva
+        working-directory: backend
+        run: |
+          VERSION="$(python -m ml.pipeline version)"
+          PROD="$(python -c "import json; print(json.load(open('ml/registro/registro.json'))['produccion'])")"
+          if [ "$VERSION" = "$PROD" ]; then
+            echo "El modelo reconstruido ($VERSION) es el de producción: nada que proponer."
+            exit 0
+          fi
+          python -m ml.pipeline registrar
+          cd ..
+          RAMA="reentrenamiento/$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$RAMA"
+          git add backend/ml/registro
+          git commit -m "chore(modelo): candidato $VERSION (compuerta aprobada)"
+          git push origin "$RAMA"
+          gh pr create --base main --head "$RAMA" --title "Candidato de modelo $VERSION" \
+            --body "Candidato registrado tras aprobar la compuerta de calidad y la no regresión contra producción. Requiere revisión humana de los datos nuevos antes de fusionar."

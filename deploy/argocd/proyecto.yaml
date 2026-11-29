@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: pedimento-seguro
+  namespace: argocd
+spec:
+  description: Pedimento Seguro (staging y producción)
+  sourceRepos:
+    - https://github.com/lTOPlZeuS/Fase_III.git
+  destinations:
+    - namespace: pedimento-staging
+      server: https://kubernetes.default.svc
+    - namespace: pedimento-produccion
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

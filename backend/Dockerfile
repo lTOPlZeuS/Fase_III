@@ -45,7 +45,7 @@ ENV APP_ENV=contenedor \
     MODEL_PATH=/app/ml/artefactos/modelo.joblib \
     DB_PATH=/app/data/auditoria.db \
     PORT=8000 \
-    WEB_CONCURRENCY=2
+    WEB_CONCURRENCY=1
 
 EXPOSE 8000
 VOLUME ["/app/data"]
@@ -53,5 +53,7 @@ VOLUME ["/app/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT','8000'), timeout=4)" || exit 1
 
+# WEB_CONCURRENCY=1: las métricas Prometheus y la ventana de deriva viven en memoria por proceso; con varios
+# workers cada scrape vería solo una parte del tráfico. Para escalar use réplicas (cada una con su /metrics).
 # PORT lo inyectan plataformas como Cloud Run, Render o Azure Container Apps
 CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_CONCURRENCY} --proxy-headers --forwarded-allow-ips='*'"]

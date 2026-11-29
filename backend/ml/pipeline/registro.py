@@ -99,6 +99,8 @@ def promover(version: str, destino: str, ruta_registro: Path | None = None) -> d
     if version not in reg["versiones"]:
         raise ErrorRegistro(f"La versión {version} no existe en el registro")
     e = reg["versiones"][version]
+    if e["estado"] == destino and reg.get(destino) == version:
+        return reg                       # idempotente: reintentar un job de CD no debe fallar ni duplicar el historial
     requerido = "candidato" if destino == "staging" else "staging"
     if e["estado"] != requerido:
         raise ErrorRegistro(f"Para promover a {destino} la versión debe estar en '{requerido}' (está en '{e['estado']}')")

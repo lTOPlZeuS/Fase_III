@@ -120,7 +120,12 @@ class Auditoria:
         self._con.commit()
 
     def _encadenar(self, tipo: str, campos: list) -> None:
-        """Agrega el evento a la cadena. Debe llamarse con el cerrojo tomado y antes del commit."""
+        """Agrega el evento a la cadena. Debe llamarse con el cerrojo tomado y antes del commit.
+
+        Entre PROCESOS (uvicorn --workers) no serializa el threading.Lock sino SQLite: el INSERT del registro toma el
+        bloqueo de escritura ANTES de leer el último hash, y lo conserva hasta el commit. No reordenar: leer el último
+        hash antes del primer INSERT permitiría que dos procesos enlacen al mismo evento y bifurquen la cadena
+        (probado en tests/test_auditoria_multiproceso.py)."""
         ultimo = self._con.execute("SELECT hash FROM cadena ORDER BY seq DESC LIMIT 1").fetchone()
         previo = ultimo[0] if ultimo else GENESIS
         self._con.execute("INSERT INTO cadena (tipo, registro_id, creado_en, hash_prev, hash) VALUES (?,?,?,?,?)",
