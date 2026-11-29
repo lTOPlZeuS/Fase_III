@@ -154,8 +154,21 @@ async def detalle_auditoria(request: Request) -> JSONResponse:
     return JSONResponse(d)
 
 
+def _error_esperado(clasificador) -> float | None:
+    """Error del modelo en datos retenidos (validación + casos reales), con piso de 1 % para no volver
+    infalible a un modelo que acertó los pocos casos disponibles."""
+    try:
+        m = clasificador.info()["metricas"]
+        n_err = sum(m[k]["ejemplos"] * (1 - m[k]["exactitud_top1"]) for k in ("validacion", "casos_reales"))
+        n_tot = sum(m[k]["ejemplos"] for k in ("validacion", "casos_reales"))
+    except (KeyError, TypeError, ZeroDivisionError):
+        return None                                   # modelo de Fase II sin validación: regla de umbral fijo
+    return max(0.01, n_err / n_tot)
+
+
 async def metricas(request: Request) -> JSONResponse:
-    return JSONResponse(_estado(request).auditoria.metricas(settings.alerta_aceptacion))
+    est = _estado(request)
+    return JSONResponse(est.auditoria.metricas(settings.alerta_aceptacion, error_esperado=_error_esperado(est.clasificador)))
 
 
 def _observar_clasificacion(st, c: dict) -> None:

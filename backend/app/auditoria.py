@@ -69,6 +69,21 @@ def _ahora() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+
+def cdf_binomial(k: int, n: int, p: float) -> float:
+    """P(X ≤ k) para X ~ Binomial(n, p), sin dependencias (n es del orden de cientos)."""
+    if k >= n:
+        return 1.0
+    if p <= 0:
+        return 1.0
+    if p >= 1:
+        return 0.0
+    q, termino, acum = 1.0 - p, (1.0 - p) ** n, 0.0
+    for i in range(k + 1):
+        acum += termino
+        termino *= (n - i) / (i + 1) * (p / q)      # C(n,i+1)p^(i+1)q^(n-i-1) a partir del término i
+    return min(1.0, acum)
+
 class Auditoria:
     def __init__(self, ruta: str):
         if ruta != ":memory:":
@@ -163,21 +178,39 @@ class Auditoria:
                 "registros_legado": legado,
             }
 
-    def metricas(self, alerta_aceptacion: float = 0.98, minimo_decisiones: int = 20) -> dict:
+    def metricas(self, alerta_aceptacion: float = 0.98, minimo_decisiones: int = 20,
+                 error_esperado: float | None = None, alfa: float = 0.05) -> dict:
+        """Uso y riesgo R3 (sesgo de automatización).
+
+        Con un modelo de ~97 % de exactitud, un revisor diligente puede aceptar el 100 % de lo que ve si en su muestra
+        no hubo errores (con 84 decisiones y 2.9 % de error ocurre ~8 % de las veces): el umbral fijo de aceptación lo
+        marcaría igual que a quien no revisa. Si se conoce `error_esperado` (error del modelo en datos retenidos), la
+        alerta exige además que sea improbable (p < alfa) haber visto tan pocas correcciones SI se revisara con
+        diligencia: P(correcciones ≤ observadas | n decisiones, error_esperado). Sin `error_esperado` se conserva la
+        regla de Fase II (solo umbral de aceptación)."""
         total_prev = self._con.execute("SELECT COUNT(*) FROM prevalidaciones").fetchone()[0]
         por_estado = {r[0]: r[1] for r in self._con.execute(
             "SELECT estado, COUNT(*) FROM prevalidaciones GROUP BY estado")}
         usuarios = []
         for r in self._con.execute(
                 "SELECT usuario, COUNT(*) AS n, SUM(decision = 'aceptar') AS acep FROM decisiones GROUP BY usuario"):
-            tasa = r["acep"] / r["n"] if r["n"] else 0.0
-            usuarios.append({
-                "usuario": r["usuario"], "decisiones": r["n"], "tasa_aceptacion": round(tasa, 4),
-                # Riesgo R3 (sesgo de automatización): alerta si acepta casi todo
-                "alerta_sesgo_automatizacion": bool(r["n"] >= minimo_decisiones and tasa > alerta_aceptacion),
-            })
-        return {"prevalidaciones": total_prev, "por_estado": por_estado, "usuarios": usuarios,
-                "umbral_alerta_aceptacion": alerta_aceptacion}
+            n, acep = r["n"], r["acep"] or 0
+            tasa = acep / n if n else 0.0
+            item = {"usuario": r["usuario"], "decisiones": n, "tasa_aceptacion": round(tasa, 4)}
+            alerta = bool(n >= minimo_decisiones and tasa > alerta_aceptacion)
+            if error_esperado is not None:
+                correcciones = n - acep
+                p = cdf_binomial(correcciones, n, error_esperado)
+                item.update({"correcciones": correcciones, "correcciones_esperadas": round(n * error_esperado, 1),
+                             "p_sin_correcciones": round(p, 4)})
+                alerta = alerta and p < alfa
+            item["alerta_sesgo_automatizacion"] = alerta
+            usuarios.append(item)
+        resultado = {"prevalidaciones": total_prev, "por_estado": por_estado, "usuarios": usuarios,
+                     "umbral_alerta_aceptacion": alerta_aceptacion}
+        if error_esperado is not None:
+            resultado.update({"error_esperado": round(error_esperado, 4), "alfa": alfa})
+        return resultado
 
     def ping(self) -> bool:
         return self._con.execute("SELECT 1").fetchone()[0] == 1

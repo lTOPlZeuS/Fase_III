@@ -108,11 +108,13 @@ def test_cors(client):
 def test_metricas_alerta_sesgo_automatizacion(client, texto_factura_1, pedimento_ok):
     pid = client.post("/api/prevalidar", json={"texto_factura": texto_factura_1,
                                                "pedimento": pedimento_ok}).json()["prevalidacion_id"]
-    for _ in range(25):
+    # Con ~3 % de error esperado, aceptar 25 veces seguidas es plausible (p ≈ 0.5); 250 ya no lo es (p < 0.01).
+    for _ in range(250):
         client.post("/api/decisiones", json={"prevalidacion_id": pid, "partida": 1, "decision": "aceptar",
                                              "usuario": "analista_confiado"})
     usuarios = {u["usuario"]: u for u in client.get("/api/metricas").json()["usuarios"]}
     assert usuarios["analista_confiado"]["alerta_sesgo_automatizacion"] is True
+    assert usuarios["analista_confiado"]["p_sin_correcciones"] < 0.01
 
 
 # ------------------------------------------------------------ errores y casos extremos

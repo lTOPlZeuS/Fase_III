@@ -322,9 +322,13 @@ async function cargarAuditoria() {
       kpi(pe.REQUIERE_GLOSADOR || 0, "requieren glosador", "warn") +
       kpi(pe.CON_DISCREPANCIAS || 0, "con discrepancias", "err") +
       kpi(integ.integra ? "Íntegra" : "ROTA", `cadena de hashes · ${integ.eventos} eventos`, integ.integra ? "ok" : "err");
-    $("#tabla-usuarios tbody").innerHTML = met.usuarios.map((u) => `<tr><td>${esc(u.usuario)}</td><td>${u.decisiones}</td>
-      <td>${pct(u.tasa_aceptacion, 1)}</td><td>${u.alerta_sesgo_automatizacion ? '<span class="chip warn">Acepta casi todo: auditar</span>' : '<span class="chip ok">Normal</span>'}</td></tr>`).join("")
-      || `<tr><td colspan="4" class="hint">Aún no hay decisiones registradas.</td></tr>`;
+    $("#tabla-usuarios tbody").innerHTML = met.usuarios.map((u) => {
+      const corr = u.correcciones === undefined ? "—" : `${u.correcciones} <span class="hint">(esperadas ≈ ${u.correcciones_esperadas})</span>`;
+      const tip = u.p_sin_correcciones === undefined ? "" : ` title="Probabilidad de ver tan pocas correcciones si se revisara con diligencia: ${u.p_sin_correcciones}"`;
+      return `<tr><td>${esc(u.usuario)}</td><td>${u.decisiones}</td><td>${pct(u.tasa_aceptacion, 1)}</td><td>${corr}</td>
+      <td${tip}>${u.alerta_sesgo_automatizacion ? '<span class="chip warn">Casi sin correcciones: auditar</span>' : '<span class="chip ok">Normal</span>'}</td></tr>`;
+    }).join("")
+      || `<tr><td colspan="5" class="hint">Aún no hay decisiones registradas.</td></tr>`;
     $("#tabla-auditoria tbody").innerHTML = aud.prevalidaciones.map((p) => {
       const [cls, txt] = ESTADOS[p.estado] || ["", p.estado];
       return `<tr><td>${esc(p.creado_en.replace("T", " ").replace("+00:00", ""))}</td><td>${esc(p.numero_factura || "—")}</td>
