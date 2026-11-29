@@ -1,0 +1,19 @@
+a3cb546 2026-11-01 22:53 JesusARV · First Commit
+2a95360 2026-11-01 22:59 TacoMeister · Update README.md
+2b77b64 2026-11-29 16:50 Jesús Antonio Rocha Vicente · chore: higiene del repositorio
+b3a86d0 2026-11-29 16:57 Jesús Antonio Rocha Vicente · feat(ml): pipeline MLOps reproducible con compuerta de calidad y registro de modelos
+0350099 2026-11-29 17:00 Jesús Antonio Rocha Vicente · feat(operacion): monitoreo Prometheus, deriva de datos y auditoría con cadena de hashes
+d7f0d62 2026-11-29 17:02 Jesús Antonio Rocha Vicente · feat(frontend): panel de monitoreo e integridad de la auditoría
+94eb69f 2026-11-29 17:05 Jesús Antonio Rocha Vicente · feat(ml): barrido de hiperparámetros y política con selección en validación
+89b721c 2026-11-29 17:06 Jesús Antonio Rocha Vicente · chore(registro): modelo 2026.11.29-0ddc2d46 (línea base de Fase II) promovido a producción
+c243fde 2026-11-29 17:08 Jesús Antonio Rocha Vicente · feat(ml): el linaje declara si el árbol de trabajo estaba limpio
+f3308e2 2026-11-29 17:08 Jesús Antonio Rocha Vicente · feat(ml): recalibrar la política de escalamiento según el experimento
+f82f661 2026-11-29 17:10 Jesús Antonio Rocha Vicente · fix(registro): promover no archiva a la versión que ya está en producción
+0dfd59d 2026-11-29 17:12 Jesús Antonio Rocha Vicente · chore(registro): modelo 2026.11.29-72689e8e promovido a producción
+0fe7ed2 2026-11-29 17:15 Jesús Antonio Rocha Vicente · fix(auditoria): la alerta de sesgo de automatización considera las correcciones esperadas
+90dd7a6 2026-11-29 17:17 Jesús Antonio Rocha Vicente · feat(operacion): simulación de operación y evidencia de monitoreo, auditoría y rollback
+40e1971 2026-11-29 17:22 Jesús Antonio Rocha Vicente · fix(despliegue): la política aprobada viaja con el modelo; el conteo de auditoría es en vivo
+679bcad 2026-11-29 17:30 Jesús Antonio Rocha Vicente · feat(gitops): CI/CD, Kustomize, Argo CD y promoción controlada
+fa5a7b3 2026-11-29 17:32 Jesús Antonio Rocha Vicente · fix(ci): ruff portable en make lint y registros de CI sin códigos de color
+ce13597 2026-11-29 17:34 Jesús Antonio Rocha Vicente · docs(evidencia): registros de la ejecución local de CI (8 pasos, 18 verificaciones de humo)
+6431497 2026-11-29 17:36 Jesús Antonio Rocha Vicente · docs(evidencia): capturas de la interfaz con tráfico simulado y script para reproducirlas
