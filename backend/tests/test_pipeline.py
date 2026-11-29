@@ -204,6 +204,7 @@ def test_ciclo_de_vida_candidato_staging_produccion(modelo_evaluado, params, reg
     registro.promover(v, "produccion", reg)
     r = registro.cargar(reg)
     assert r["produccion"] == v and r["versiones"][v]["estado"] == "produccion"
+    assert r["staging"] is None, "al pasar a producción la etapa de staging queda libre"
     assert [h["evento"] for h in r["versiones"][v]["historial"]][-1] == "promovido a produccion"
 
 
@@ -225,7 +226,12 @@ def test_rollback_regresa_a_la_version_anterior(modelo_evaluado, params, reg):
                                              "historial": [{"fecha": "x", "evento": "registrado como candidato"}]}
     registro.guardar(r, reg)
     registro.promover("2026.12.01-aaaaaaaa", "staging", reg)
+    r = registro.cargar(reg)
+    # estado intermedio: la nueva versión está en staging y la anterior SIGUE sirviendo en producción
+    assert r["produccion"] == v1 and r["versiones"][v1]["estado"] == "produccion"
+    assert r["staging"] == "2026.12.01-aaaaaaaa"
     registro.promover("2026.12.01-aaaaaaaa", "produccion", reg)
+    assert registro.cargar(reg)["staging"] is None
     assert registro.cargar(reg)["versiones"][v1]["estado"] == "archivado"
     registro.revertir(reg)
     r = registro.cargar(reg)
@@ -283,3 +289,18 @@ def test_arbol_con_cambios_sin_commit_se_declara_sucio(monkeypatch):
     assert config.arbol_limpio() is False
     monkeypatch.setattr(config.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=""))
     assert config.arbol_limpio() is True
+
+
+def test_apuntador_de_staging_obsoleto_no_archiva_la_version_en_produccion(modelo_evaluado, params, reg):
+    """Registros creados antes de la corrección dejan staging apuntando a la versión ya en producción."""
+    ruta, metricas = modelo_evaluado
+    v1, _ = registro.registrar(ruta, metricas, _aprobada(metricas, params), reg)
+    registro.promover(v1, "staging", reg)
+    registro.promover(v1, "produccion", reg)
+    r = registro.cargar(reg)
+    r["staging"] = v1                                          # estado heredado del comportamiento anterior
+    r["versiones"]["2026.12.02-bbbbbbbb"] = {**copy.deepcopy(r["versiones"][v1]), "estado": "candidato", "historial": []}
+    registro.guardar(r, reg)
+    registro.promover("2026.12.02-bbbbbbbb", "staging", reg)
+    r = registro.cargar(reg)
+    assert r["versiones"][v1]["estado"] == "produccion" and r["produccion"] == v1

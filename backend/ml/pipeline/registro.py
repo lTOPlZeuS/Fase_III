@@ -105,13 +105,19 @@ def promover(version: str, destino: str, ruta_registro: Path | None = None) -> d
     if not e["compuerta"]["aprobada"]:
         raise ErrorRegistro("La versión no tiene la compuerta de calidad aprobada")
     anterior = reg.get(destino)
-    if anterior:
+    reemplazado = None
+    if anterior and anterior != version and reg["versiones"][anterior]["estado"] == destino:
+        # Solo se archiva a quien sigue ocupando ESTA etapa: una versión que ya avanzó (p. ej. a producción)
+        # y dejó un apuntador de staging obsoleto no se toca.
+        reemplazado = anterior
         reg["versiones"][anterior]["estado"] = "archivado"
         reg["versiones"][anterior]["historial"].append({"fecha": _ahora(), "evento": f"reemplazado por {version} en {destino}"})
     e["estado"] = destino
-    e["reemplaza"] = anterior
+    e["reemplaza"] = reemplazado
     e["historial"].append({"fecha": _ahora(), "evento": f"promovido a {destino}"})
     reg[destino] = version
+    if destino == "produccion" and reg.get("staging") == version:
+        reg["staging"] = None            # la etapa de staging queda libre: la versión ya avanzó
     guardar(reg, ruta_registro)
     return reg
 
