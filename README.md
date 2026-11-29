@@ -180,8 +180,9 @@ declara en `/api/monitoreo` y en la métrica `pedimento_politica_sobrescrita`.
 Reversión: es un `git revert` del commit de promoción; Argo CD devuelve el clúster al estado anterior. El modelo se
 revierte con `python -m ml.pipeline revertir`.
 
-Configuración requerida en GitHub (una vez): proteger `main` (revisión obligatoria y CODEOWNERS), crear el entorno
-`production` con revisores requeridos y permitir a Actions abrir pull requests. Los workflows asumen el repositorio
+Configuración requerida en GitHub (una vez): proteger `main` (revisión obligatoria y CODEOWNERS) permitiendo que
+`github-actions[bot]` la omita para el commit de promoción a staging (`cd.yml` escribe ahí con un push directo; producción
+siempre va por pull request), crear el entorno `production` con revisores requeridos y permitir a Actions abrir pull requests. Los workflows asumen el repositorio
 `lTOPlZeuS/Fase_III` y las imágenes `ghcr.io/ltoplzeus/pedimento-seguro-{api,web}`; ajustar si el nombre difiere.
 
 ### Operación y monitoreo
