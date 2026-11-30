@@ -207,6 +207,10 @@ make estado        # registro de modelos
 make simulacion    # simulación de operación
 ```
 
+Una versión de modelo se nombra `<fecha>-<huella>`. Si el registro ya contiene una versión con la misma huella
+(datos + parámetros + política + entorno), reconstruir el modelo otro día **conserva ese nombre**: así la
+reproducibilidad se verifica contra la versión registrada y el reentrenamiento semanal no abre candidatos duplicados.
+
 ## Estructura
 
 ```

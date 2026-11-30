@@ -42,6 +42,20 @@ def guardar(registro: dict, ruta: Path | None = None) -> None:
     ruta.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def version_registrada(huella: str, ruta_registro: Path | None = None) -> str | None:
+    """Versión ya registrada con la misma huella de entradas (datos + parámetros + política + entorno).
+
+    El nombre de una versión lleva la fecha en que se entrenó. Sin esta búsqueda, el mismo modelo reconstruido otro
+    día recibiría otro nombre: la verificación de reproducibilidad se omitiría por «versión no registrada», el
+    reentrenamiento semanal propondría cada vez un candidato duplicado y la prueba de humo del CD compararía contra
+    un nombre que no es el del registro. Si varias versiones comparten huella, se prefiere la de producción."""
+    reg = cargar(ruta_registro)
+    coincidencias = [v for v, e in reg["versiones"].items() if e.get("huella") == huella]
+    if not coincidencias:
+        return None
+    return reg["produccion"] if reg.get("produccion") in coincidencias else coincidencias[-1]
+
+
 def entrada_produccion(registro: dict) -> dict | None:
     v = registro.get("produccion")
     return {"version": v, **registro["versiones"][v]} if v else None

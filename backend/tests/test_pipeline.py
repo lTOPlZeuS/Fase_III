@@ -317,3 +317,31 @@ def test_promover_es_idempotente(modelo_evaluado, params, reg):
     registro.promover(v, "produccion", reg)
     registro.promover(v, "produccion", reg)
     assert registro.cargar(reg)["produccion"] == v
+
+
+def test_version_registrada_se_busca_por_huella_y_prefiere_produccion(reg):
+    assert registro.version_registrada("abc", reg) is None
+    r = registro.cargar(reg)
+    r["versiones"] = {"2026.01.01-abc00000": {"huella": "abc", "estado": "archivado"},
+                      "2026.02.01-abc00000": {"huella": "abc", "estado": "produccion"},
+                      "2026.03.01-def00000": {"huella": "def", "estado": "candidato"}}
+    r["produccion"] = "2026.02.01-abc00000"
+    registro.guardar(r, reg)
+    assert registro.version_registrada("abc", reg) == "2026.02.01-abc00000"
+    assert registro.version_registrada("def", reg) == "2026.03.01-def00000"
+    assert registro.version_registrada("zzz", reg) is None
+
+
+def test_el_mismo_modelo_reconstruido_otro_dia_conserva_su_version(params, reg, tmp_path, monkeypatch):
+    """El nombre lleva la fecha de entrenamiento. Sin reutilizarlo, reconstruir el modelo registrado al día siguiente
+    lo dejaba «no registrado»: la reproducibilidad se omitía y el reentrenamiento semanal abría un candidato duplicado."""
+    huella = entrenamiento.huella_modelo(params, entrenamiento.huellas_datos())
+    antigua = f"2020.01.01-{huella[:8]}"
+    r = registro.cargar(reg)
+    r["versiones"][antigua] = {"huella": huella, "estado": "produccion"}
+    r["produccion"] = antigua
+    registro.guardar(r, reg)
+    monkeypatch.setattr(registro, "REGISTRO", reg)
+    info = entrenamiento.entrenar(params, salida=tmp_path / "otro_dia")
+    assert info["version"] == antigua
+    assert joblib.load(info["ruta"])["version"] == antigua

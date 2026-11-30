@@ -19,6 +19,7 @@ from sklearn.model_selection import train_test_split
 
 from app.clasificador import construir_pipeline
 
+from . import registro
 from .config import ARCHIVOS_DATOS, ARTEFACTOS, arbol_limpio, cargar_params, commit_git, entorno, huellas_datos, sha256_json
 
 
@@ -85,7 +86,7 @@ def entrenar(params: dict | None = None, salida: Path | None = None) -> dict:
     huellas = huellas_datos()
     huella = huella_modelo(params, huellas)
     ahora = datetime.now(UTC)
-    version = f"{ahora:%Y.%m.%d}-{huella[:8]}"
+    version = registro.version_registrada(huella) or f"{ahora:%Y.%m.%d}-{huella[:8]}"
     linaje = {
         "huella": huella,
         "pesos_sha256": huella_pesos(pipeline),
