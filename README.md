@@ -77,7 +77,7 @@ cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 python -m ml.entrenar                               # genera ml/artefactos/modelo.joblib
-python -m pytest                                    # 221 pruebas
+python -m pytest                                    # 223 pruebas
 uvicorn app.main:app --reload --port 8000
 
 # en otra terminal
@@ -131,7 +131,7 @@ Todo lo que corre en CI se puede reproducir en local con el mismo comando (`make
 flowchart LR
     P[Pull request] --> CI
     subgraph CI [CI · ci.yml]
-      L[ruff] --> T[221 pruebas] --> D[Pruebas de datos<br>D01–D09] --> M[Entrenar + evaluar<br>compuerta G01–G13] --> R[Reproducibilidad<br>del modelo registrado]
+      L[ruff] --> T[223 pruebas] --> D[Pruebas de datos<br>D01–D09] --> M[Entrenar + evaluar<br>compuerta G01–G13] --> R[Reproducibilidad<br>del modelo registrado]
       R --> C[Imágenes + prueba de humo<br>17 verificaciones]
     end
     CI -->|merge a main| CD
