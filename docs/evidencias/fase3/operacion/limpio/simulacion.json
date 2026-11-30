@@ -3,7 +3,7 @@
   "ruido_superficial": false,
   "parametros": {
     "api": "http://localhost:8000",
-    "salida": "/home/claude/work/Fase_III/docs/evidencias/fase3/operacion/limpio",
+    "salida": "docs/evidencias/fase3/operacion/limpio",
     "semilla": 7,
     "prevalidaciones": 100,
     "permitir_trafico_previo": false,
