@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
-rootdir: /home/claude/pedimento-seguro/backend
+rootdir: <repo>/backend
 configfile: pytest.ini
 testpaths: tests
 plugins: platformdirs-4.13.3, anyio-4.15.1
@@ -92,5 +92,5 @@ tests/test_validador.py::test_fraccion_sin_puntos_se_normaliza PASSED    [ 97%]
 tests/test_validador.py::test_sector_sensible_requiere_glosador PASSED   [ 98%]
 tests/test_validador.py::test_discrepancia_con_sugerencia_del_modelo PASSED [100%]
 
-- generated xml file: /home/claude/pedimento-seguro/docs/evidencias/reporte_pruebas.xml -
+- generated xml file: <repo>/docs/evidencias/reporte_pruebas.xml -
 ============================== 85 passed in 1.79s ==============================
