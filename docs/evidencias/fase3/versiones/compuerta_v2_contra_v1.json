@@ -1,0 +1,111 @@
+{
+  "aprobada": true,
+  "contra_produccion": "2026.11.29-0ddc2d46",
+  "verificaciones": [
+    {
+      "id": "G01",
+      "criterio": "Exactitud top-1 (prueba, 80 casos)",
+      "valor": 0.975,
+      "umbral": "≥ 0.9",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G02",
+      "criterio": "Exactitud top-3 (prueba)",
+      "valor": 1.0,
+      "umbral": "≥ 0.97",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G03",
+      "criterio": "Precisión de sugerencias no escaladas (R1)",
+      "valor": 1.0,
+      "umbral": "≥ 0.97",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G04",
+      "criterio": "Errores silenciosos en prueba",
+      "valor": 0,
+      "umbral": "≤ 0",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G05",
+      "criterio": "Errores silenciosos en validación",
+      "valor": 0,
+      "umbral": "≤ 0",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G06",
+      "criterio": "Fuera de catálogo escalado (prueba)",
+      "valor": 1.0,
+      "umbral": "≥ 0.9",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G07",
+      "criterio": "Fuera de catálogo escalado (validación)",
+      "valor": 1.0,
+      "umbral": "≥ 0.9",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G08",
+      "criterio": "Sectores sensibles siempre escalados",
+      "valor": 1.0,
+      "umbral": "= 1.0",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G09",
+      "criterio": "Latencia p95 por partida (ms)",
+      "valor": 3.14,
+      "umbral": "≤ 50",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G10",
+      "criterio": "Tamaño del modelo (MB)",
+      "valor": 2.38,
+      "umbral": "≤ 25",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G11",
+      "criterio": "Sin regresión de top-1 vs. producción (2026.11.29-0ddc2d46)",
+      "valor": 0.975,
+      "umbral": "≥ 0.955",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G12",
+      "criterio": "Sin más errores silenciosos que producción",
+      "valor": 0,
+      "umbral": "≤ 0",
+      "ok": true,
+      "nota": ""
+    },
+    {
+      "id": "G13",
+      "criterio": "Sin pérdida de automatización vs. producción",
+      "valor": 0.8906,
+      "umbral": "≥ 0.7625",
+      "ok": true,
+      "nota": ""
+    }
+  ],
+  "candidata": "2026.11.29-72689e8e"
+}
