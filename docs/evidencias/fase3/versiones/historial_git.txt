@@ -17,3 +17,11 @@ f82f661 2026-11-29 17:10 Jesús Antonio Rocha Vicente · fix(registro): promover
 fa5a7b3 2026-11-29 17:32 Jesús Antonio Rocha Vicente · fix(ci): ruff portable en make lint y registros de CI sin códigos de color
 ce13597 2026-11-29 17:34 Jesús Antonio Rocha Vicente · docs(evidencia): registros de la ejecución local de CI (8 pasos, 18 verificaciones de humo)
 6431497 2026-11-29 17:36 Jesús Antonio Rocha Vicente · docs(evidencia): capturas de la interfaz con tráfico simulado y script para reproducirlas
+dc07c65 2026-11-29 17:36 Jesús Antonio Rocha Vicente · docs(evidencia): historial de Git y estado del registro de modelos
+5b8561a 2026-11-29 17:52 Jesús Antonio Rocha Vicente · docs: nota sobre la protección de la rama y el bypass del bot de promoción a staging
+2d30282 2026-11-29 17:52 Jesús Antonio Rocha Vicente · docs: documento explicativo del pipeline y documento técnico de operación (PDF)
+0407c46 2026-11-29 18:06 Jesús Antonio Rocha Vicente · docs(evidencia): compuerta de la promoción v2 contra v1 y script que la reproduce; corrige la tabla del documento del pipeline
+1a8016a 2026-11-29 18:09 Jesús Antonio Rocha Vicente · docs(evidencia): rutas relativas en los resultados de la simulación
+3153f92 2026-11-29 18:13 Jesús Antonio Rocha Vicente · fix(modelo): reconstruir el mismo modelo otro día conserva su versión registrada
+ba0bf5c 2026-11-29 18:15 Jesús Antonio Rocha Vicente · docs: 223 pruebas y regla de nombre de versión en los documentos y el README
+3fd1c89 2026-11-29 18:15 Jesús Antonio Rocha Vicente · docs(evidencia): ruta relativa en la salida de pytest de la Fase II

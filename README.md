@@ -50,8 +50,8 @@ en tiempo de ejecución (`API_BASE_URL`), por lo que la misma imagen sirve en lo
 Requisitos: Docker 24+ con Docker Compose v2.
 
 ```bash
-git clone https://github.com/<tu-usuario>/pedimento-seguro.git
-cd pedimento-seguro
+git clone https://github.com/lTOPlZeuS/Fase_III.git
+cd Fase_III
 cp .env.example .env            # opcional: ajustar puertos u orígenes
 docker compose up --build -d --wait
 ```
@@ -182,8 +182,8 @@ revierte con `python -m ml.pipeline revertir`.
 
 Configuración requerida en GitHub (una vez): proteger `main` (revisión obligatoria y CODEOWNERS) permitiendo que
 `github-actions[bot]` la omita para el commit de promoción a staging (`cd.yml` escribe ahí con un push directo; producción
-siempre va por pull request), crear el entorno `production` con revisores requeridos y permitir a Actions abrir pull requests. Los workflows asumen el repositorio
-`lTOPlZeuS/Fase_III` y las imágenes `ghcr.io/ltoplzeus/pedimento-seguro-{api,web}`; ajustar si el nombre difiere.
+siempre va por pull request), crear el entorno `production` con revisores requeridos y permitir a Actions abrir pull requests. Los workflows, Kustomize y Argo CD apuntan al repositorio
+<https://github.com/lTOPlZeuS/Fase_III> y a las imágenes `ghcr.io/ltoplzeus/pedimento-seguro-{api,web}`.
 
 ### Operación y monitoreo
 
