@@ -254,3 +254,4 @@ Ver el **Manual de despliegue** (Word/PDF) entregado con el proyecto. Resumen de
 - La prueba de sesgo de automatización tiene poca potencia con pocas decisiones; se recomienda sembrar casos de control
   conocidos como mejora futura.
 - No incluye autenticación de usuarios; en producción se colocaría detrás de un proveedor de identidad.
+# EXAMPLE
