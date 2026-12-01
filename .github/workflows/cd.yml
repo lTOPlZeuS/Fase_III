@@ -79,7 +79,7 @@ jobs:
             echo "main avanzó con cambios de código; esta promoción se omite (la ejecución de ese commit se encargará)."
             echo "vigente=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.vigente.outputs.vigente == 'true'
         with:
           python-version: "3.13"
