@@ -35,7 +35,7 @@ jobs:
     env:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
       - id: meta
@@ -64,7 +64,7 @@ jobs:
       SHA: ${{ needs.imagenes.outputs.sha }}
       TAG: ${{ needs.imagenes.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
